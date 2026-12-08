@@ -3,13 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Site du projet final de l'équipe Scrubas : présentation du projet, des objectifs, des technologies GitHub, Linux et Docker et du processus de déploiement.">
+  <meta name="theme-color" content="#10202f">
   <title>Scrubas — Projet final</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#accueil">
+      <a class="brand" href="#accueil" aria-label="Scrubas, retour en haut de page">
         <img src="assets/logo.svg" alt="" width="32" height="32">
         <span>Scrubas</span>
       </a>
@@ -25,11 +30,11 @@
     </div>
   </header>
 
-  <main id="contenu">
-    <section id="accueil" class="hero">
+  <main id="contenu" tabindex="-1">
+    <section id="accueil" class="hero" aria-labelledby="titre-accueil">
       <div class="container">
         <p class="eyebrow">Projet final</p>
-        <h1>Équipe Scrubas</h1>
+        <h1 id="titre-accueil">Équipe Scrubas</h1>
         <p class="lead">
           Un site web statique, versionné sur GitHub, conteneurisé avec Docker
           et déployé sur un serveur Linux.
@@ -41,9 +46,9 @@
       </div>
     </section>
 
-    <section id="projet" class="section">
+    <section id="projet" class="section" aria-labelledby="titre-projet">
       <div class="container">
-        <h2>Le projet</h2>
+        <h2 id="titre-projet">Le projet</h2>
         <p>
           Le projet final de l'équipe Scrubas consiste à publier ce site web
           en suivant un circuit de travail complet : chaque tâche est suivie
@@ -59,9 +64,9 @@
       </div>
     </section>
 
-    <section id="objectifs" class="section section-alt">
+    <section id="objectifs" class="section section-alt" aria-labelledby="titre-objectifs">
       <div class="container">
-        <h2>Objectifs</h2>
+        <h2 id="titre-objectifs">Objectifs</h2>
         <ul class="card-grid">
           <li class="card">
             <h3>Collaborer avec GitHub</h3>
@@ -83,9 +88,9 @@
       </div>
     </section>
 
-    <section id="technologies" class="section">
+    <section id="technologies" class="section" aria-labelledby="titre-technologies">
       <div class="container">
-        <h2>Technologies utilisées</h2>
+        <h2 id="titre-technologies">Technologies utilisées</h2>
         <ul class="tech-list">
           <li class="tech">
             <h3>GitHub</h3>
@@ -103,9 +108,9 @@
       </div>
     </section>
 
-    <section id="processus" class="section section-alt">
+    <section id="processus" class="section section-alt" aria-labelledby="titre-processus">
       <div class="container">
-        <h2>Développement et déploiement</h2>
+        <h2 id="titre-processus">Développement et déploiement</h2>
         <ol class="steps">
           <li>
             <h3>Issue</h3>
@@ -135,9 +140,9 @@
       </div>
     </section>
 
-    <section id="equipe" class="section">
+    <section id="equipe" class="section" aria-labelledby="titre-equipe">
       <div class="container">
-        <h2>L'équipe</h2>
+        <h2 id="titre-equipe">L'équipe</h2>
         <p>Les tâches du projet sont réparties entre les cinq membres de l'équipe, d'après les issues du dépôt.</p>
         <ul class="team">
           <li><a href="https://github.com/MeteoreStars">MeteoreStars</a> — site web, résolution d'un conflit Git</li>

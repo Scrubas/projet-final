@@ -388,3 +388,51 @@ code {
     text-align: center;
   }
 }
+
+/* Accessibilité */
+
+/* Lien d'évitement visible uniquement au focus clavier */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: #ffffff;
+  color: var(--color-header);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Contour de focus net pour la navigation au clavier */
+a:focus-visible {
+  outline: 3px solid #f0b429;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* Les ancres ne passent pas sous l'en-tête fixe */
+section[id] {
+  scroll-margin-top: 72px;
+}
+
+@media (max-width: 680px) {
+  section[id] {
+    scroll-margin-top: 120px;
+  }
+}
+
+/* Respect de la préférence « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
