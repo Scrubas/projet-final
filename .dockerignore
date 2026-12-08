@@ -1,0 +1,26 @@
+# Fichiers exclus du contexte de construction Docker.
+# Seul le dossier site/ est utile à l'image (voir le Dockerfile).
+
+# Historique Git : volumineux et inutile dans l'image.
+.git
+.gitignore
+.gitattributes
+
+# Configuration GitHub (modèles d'issues, workflows).
+.github
+
+# Fichiers Docker eux-mêmes.
+Dockerfile
+.dockerignore
+
+# Documentation et scripts du dépôt, non publiés sur le site.
+README.md
+docs
+scripts
+
+# Fichiers système et d'éditeur.
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+*.swp
