@@ -44,7 +44,7 @@ et les résultats obtenus.
 ## Checklist du relecteur
 
 - [ ] Les modifications ont été examinées.
-- [ ] Un commentaire est ajouté sur une ligne du code.
+- [ ] Un commentaire de revue est ajouté directement sur une ligne des fichiers modifiés.
 - [ ] Une demande de modification est effectuée.
 - [ ] La correction est vérifiée après un nouveau commit.
 - [ ] La Pull Request est approuvée.

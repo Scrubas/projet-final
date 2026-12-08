@@ -55,7 +55,7 @@ Types autorisés par notre convention :
 - [ ] Les tests sont réalisés.
 - [ ] La Pull Request contient Closes #numero.
 - [ ] Un autre membre est désigné comme relecteur.
-- [ ] Un commentaire de revue est ajouté sur une ligne.
+- [ ] Un commentaire de revue est ajouté directement sur une ligne des fichiers modifiés, et non uniquement dans la conversation générale de la Pull Request.
 - [ ] Une demande de modification est effectuée.
 - [ ] La correction est enregistrée dans un nouveau commit.
 - [ ] La Pull Request est approuvée.
