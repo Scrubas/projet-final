@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Site du projet final de l'équipe Scrubas : présentation du projet, des objectifs, des technologies GitHub, Linux et Docker et du processus de déploiement.">
+  <meta name="theme-color" content="#10202f">
+  <title>Scrubas — Projet final</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#accueil" aria-label="Scrubas, retour en haut de page">
+        <img src="assets/logo.svg" alt="" width="32" height="32">
+        <span>Scrubas</span>
+      </a>
+      <nav class="main-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="#projet">Projet</a></li>
+          <li><a href="#objectifs">Objectifs</a></li>
+          <li><a href="#technologies">Technologies</a></li>
+          <li><a href="#processus">Processus</a></li>
+          <li><a href="#equipe">Équipe</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1">
+    <section id="accueil" class="hero" aria-labelledby="titre-accueil">
+      <div class="container">
+        <p class="eyebrow">Projet final</p>
+        <h1 id="titre-accueil">Équipe Scrubas</h1>
+        <p class="lead">
+          Un site web statique, versionné sur GitHub, conteneurisé avec Docker
+          et déployé sur un serveur Linux.
+        </p>
+        <p class="hero-actions">
+          <a class="button" href="https://github.com/Scrubas/projet-final">Voir le dépôt GitHub</a>
+          <a class="button button-secondary" href="#processus">Découvrir le processus</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="projet" class="section" aria-labelledby="titre-projet">
+      <div class="container">
+        <h2 id="titre-projet">Le projet</h2>
+        <p>
+          Le projet final de l'équipe Scrubas consiste à publier ce site web
+          en suivant un circuit de travail complet. Chaque tâche est suivie
+          dans une issue GitHub, développée sur une branche dédiée et relue
+          dans une Pull Request. Le déploiement du site sur un serveur Linux,
+          dans un conteneur Docker, est réalisé à l'aide d'un script Bash.
+        </p>
+        <p>
+          Le site lui-même est volontairement simple : c'est la chaîne de
+          collaboration, de construction et de déploiement qui fait l'objet
+          du projet.
+        </p>
+      </div>
+    </section>
+
+    <section id="objectifs" class="section section-alt" aria-labelledby="titre-objectifs">
+      <div class="container">
+        <h2 id="titre-objectifs">Objectifs</h2>
+        <ul class="card-grid">
+          <li class="card">
+            <h3>Collaborer avec GitHub</h3>
+            <p>Issues, branches nommées, commits explicites, Pull Requests et revues de code entre membres.</p>
+          </li>
+          <li class="card">
+            <h3>Conteneuriser avec Docker</h3>
+            <p>Construire une image à partir de <code>php:8.4-apache</code> qui publie uniquement le dossier <code>site/</code>.</p>
+          </li>
+          <li class="card">
+            <h3>Automatiser sous Linux</h3>
+            <p>Écrire des scripts Bash pour déployer le site et produire des statistiques sur le serveur.</p>
+          </li>
+          <li class="card">
+            <h3>Valider et présenter</h3>
+            <p>Tester l'ensemble, résoudre un conflit de fusion et démontrer le fonctionnement lors de la soutenance.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="technologies" class="section" aria-labelledby="titre-technologies">
+      <div class="container">
+        <h2 id="titre-technologies">Technologies utilisées</h2>
+        <ul class="tech-list">
+          <li class="tech">
+            <h3>GitHub</h3>
+            <p>Hébergement du dépôt, suivi des tâches par issues, revue des Pull Requests et automatisation avec GitHub Actions.</p>
+          </li>
+          <li class="tech">
+            <h3>Linux</h3>
+            <p>Système du serveur de déploiement, administré en ligne de commande avec des scripts Bash.</p>
+          </li>
+          <li class="tech">
+            <h3>Docker</h3>
+            <p>Image basée sur <code>php:8.4-apache</code> : Apache sert le contenu de <code>site/</code> depuis <code>/var/www/html/</code>.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="processus" class="section section-alt" aria-labelledby="titre-processus">
+      <div class="container">
+        <h2 id="titre-processus">Développement et déploiement</h2>
+        <ol class="steps">
+          <li>
+            <h3>Issue</h3>
+            <p>Chaque tâche est décrite dans une issue, avec un responsable et un relecteur.</p>
+          </li>
+          <li>
+            <h3>Branche</h3>
+            <p>Le travail se fait sur une branche <code>type/numero-description</code> créée depuis <code>main</code> à jour.</p>
+          </li>
+          <li>
+            <h3>Commits</h3>
+            <p>Au moins trois commits significatifs au format <code>type: description</code>.</p>
+          </li>
+          <li>
+            <h3>Pull Request et revue</h3>
+            <p>Un autre membre relit, demande des corrections, puis approuve avant la fusion en <em>Squash and merge</em>.</p>
+          </li>
+          <li>
+            <h3>Construction Docker</h3>
+            <p>L'image <code>projet-final</code> est reconstruite à partir du <code>Dockerfile</code> du dépôt.</p>
+          </li>
+          <li>
+            <h3>Déploiement</h3>
+            <p>Le script <code>scripts/deploy.sh</code> récupère <code>main</code>, remplace le conteneur <code>site</code> et vérifie qu'il répond sur le port 8081.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="equipe" class="section" aria-labelledby="titre-equipe">
+      <div class="container">
+        <h2 id="titre-equipe">L'équipe</h2>
+        <p>Les tâches du projet sont réparties entre les cinq membres de l'équipe, d'après les issues du dépôt.</p>
+        <ul class="team">
+          <li><a href="https://github.com/MeteoreStars">MeteoreStars</a> — site web, résolution d'un conflit Git</li>
+          <li><a href="https://github.com/sekiedo">sekiedo</a> — Dockerfile, intégration continue</li>
+          <li><a href="https://github.com/hugofds78">hugofds78</a> — script de déploiement, rendu final</li>
+          <li><a href="https://github.com/nsemkoub-blip">nsemkoub-blip</a> — script de statistiques</li>
+          <li><a href="https://github.com/kobeissiy-cyber">kobeissiy-cyber</a> — documentation, tests et validation</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Projet final — équipe Scrubas · <a href="https://github.com/Scrubas/projet-final">Dépôt GitHub Scrubas/projet-final</a></p>
+    </div>
+  </footer>
+</body>
+</html>
