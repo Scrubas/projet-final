@@ -5,6 +5,11 @@
 # Image officielle PHP 8.4 avec le serveur web Apache déjà configuré.
 FROM php:8.4-apache
 
+# Déclare le nom du serveur pour supprimer l'avertissement Apache AH00558
+# au démarrage du conteneur (journaux plus lisibles pour stats.sh).
+RUN echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
+    && a2enconf servername
+
 # Copie uniquement le contenu du dossier site/ dans la racine web d'Apache.
 COPY site/ /var/www/html/
 
