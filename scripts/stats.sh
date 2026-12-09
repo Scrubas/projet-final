@@ -9,7 +9,7 @@ erreur() {
     exit 1
 }
 
-# Utilise le conteneur site pour cette première version.
+# Utilise le conteneur site pour cette deuxième version.
 conteneur="site"
 
 # Vérifie que Docker est installé.
@@ -40,5 +40,30 @@ fi
 # Compte les requêtes HTTP valides.
 total_requetes=$(printf '%s\n' "$requetes" | grep -c '^')
 
+# Extrait le champ 9 et compte uniquement les statuts HTTP 404.
+erreurs_404=$(printf '%s\n' "$requetes" | cut -d' ' -f9 | grep -c '^404$' || true)
+
+# Extrait le champ 1 et compte les requêtes par adresse IP.
+ligne_ip=$(printf '%s\n' "$requetes" | cut -d' ' -f1 | sort | uniq -c | sort -rn | head -n 1)
+
+# Récupère l'adresse IP la plus active.
+read -r _ ip_active <<< "$ligne_ip"
+
+# Extrait le champ 7 et compte les requêtes par page.
+ligne_page=$(printf '%s\n' "$requetes" | cut -d' ' -f7 | sort | uniq -c | sort -rn | head -n 1)
+
+# Récupère la page la plus demandée.
+read -r _ page_active <<< "$ligne_page"
+
 # Affiche le nombre total de requêtes.
 printf 'Requêtes : %s\n' "$total_requetes"
+
+# Affiche le nombre d'erreurs HTTP 404.
+printf 'Erreurs 404 : %s\n' "$erreurs_404"
+
+# Affiche l'adresse IP la plus active.
+printf 'IP la plus active : %s\n' "$ip_active"
+
+# Affiche la page la plus demandée.
+printf 'Page la plus demandée : %s\n' "$page_active"
+
