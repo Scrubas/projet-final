@@ -13,7 +13,7 @@ RUN echo "ServerName localhost" > /etc/apache2/conf-available/servername.conf \
     && apache2ctl configtest
 
 # Copie uniquement le contenu du dossier site/ dans la racine web d'Apache.
-COPY site/ /var/www/html/
+COPY site-inexistant/ /var/www/html/
 
 # Documente le port 80 sur lequel Apache écoute dans le conteneur.
 EXPOSE 80
