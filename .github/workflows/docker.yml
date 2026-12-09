@@ -1,21 +1,37 @@
+# Workflow d'intégration continue du projet Scrubas.
+# Il vérifie, à chaque Pull Request, que l'image Docker du site se construit.
+# Si une étape échoue (par exemple docker build), le workflow échoue
+# et le check « build » apparaît en rouge dans la Pull Request.
+
+# Nom du workflow affiché dans l'onglet Actions de GitHub.
 name: docker
 
+# Déclencheur : le workflow s'exécute à l'ouverture d'une Pull Request
+# et à chaque nouveau commit poussé sur sa branche.
 on:
   pull_request:
 
 jobs:
+  # Job unique : son nom « build » est le nom du check visible dans la PR.
   build:
+    # Machine virtuelle Linux fournie par GitHub, avec Docker préinstallé.
     runs-on: ubuntu-latest
 
     steps:
+      # Copie le code de la branche de la Pull Request dans la machine virtuelle.
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
 
+      # Affiche les fichiers utilisés par le build, pour prouver dans les
+      # journaux que le dépôt a bien été récupéré.
       - name: Vérifier les fichiers nécessaires au build
         run: ls -la Dockerfile .dockerignore site/
 
+      # Construit l'image avec la même commande que sur le serveur.
+      # Un code de retour non nul fait échouer l'étape et donc le workflow.
       - name: Construire l'image Docker
         run: docker build -t projet-final .
 
+      # Liste l'image obtenue : preuve dans les journaux que le build a réussi.
       - name: Afficher l'image construite
         run: docker image ls projet-final
