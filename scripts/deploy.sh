@@ -55,3 +55,39 @@ echo "Mise à jour du dépôt Git..."
 # Récupère les dernières modifications de main.
 git pull --ff-only origin main \
     || erreur "Impossible de mettre à jour le dépôt."
+# Vérifie que main ne contient aucun commit local non publié.
+avance=$(git rev-list --count origin/main..HEAD) \
+    || erreur "Impossible de comparer les versions du dépôt."
+
+if [ "$avance" != "0" ]; then
+    erreur "La branche main contient des commits locaux non publiés."
+fi
+
+# Informe l'utilisateur de la construction de l'image.
+echo "Construction de l'image Docker..."
+
+# Construit l'image Docker du projet.
+docker build -t projet-final . \
+    || erreur "La construction de l'image Docker a échoué."
+
+# Recherche un conteneur nommé exactement site.
+conteneur=$(docker ps -a --filter 'name=^/site$' --format '{{.Names}}') \
+    || erreur "Impossible de vérifier les conteneurs Docker."
+
+# Vérifie si un ancien conteneur existe.
+if [ "$conteneur" = "site" ]; then
+
+    # Informe l'utilisateur du remplacement du conteneur.
+    echo "Suppression de l'ancien conteneur..."
+
+    # Arrête et supprime uniquement le conteneur site.
+    docker rm -f site \
+        || erreur "Impossible de supprimer l'ancien conteneur."
+fi
+
+# Informe l'utilisateur du démarrage du nouveau conteneur.
+echo "Démarrage du nouveau conteneur..."
+
+# Démarre le site sur le port 8081.
+docker run -d --name site -p 8081:80 projet-final \
+    || erreur "Impossible de démarrer le nouveau conteneur."
