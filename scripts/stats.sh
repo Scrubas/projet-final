@@ -10,7 +10,16 @@ erreur() {
 }
 
 # Utilise le conteneur site pour cette deuxième version.
-conteneur="site"
+# Refuse les arguments supplémentaires.
+if [ "$#" -gt 1 ]; then
+    erreur "Utilisation : $0 [nom_du_conteneur]"
+fi
+
+# Utilise le conteneur fourni ou site par défaut.
+conteneur="${1:-site}"
+
+# Définit un ordre stable pour départager les égalités.
+export LC_ALL=C
 
 # Vérifie que Docker est installé.
 command -v docker >/dev/null 2>&1 \
