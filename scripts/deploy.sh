@@ -103,9 +103,17 @@ max_tentatives=10
 # Vérifie la disponibilité du site avec plusieurs tentatives.
 while [ "$tentative" -le "$max_tentatives" ]; do
 
-    # Vérifie que le site répond sans erreur HTTP.
-    if curl --fail --silent --max-time 3 \
-        http://localhost:8081/ >/dev/null; then
+
+    # Récupère le code HTTP final en suivant les redirections.
+    code_http=$(curl --location --silent --show-error \
+        --output /dev/null \
+        --write-out '%{http_code}' \
+        --max-time 3 \
+        --max-redirs 10 \
+        http://localhost:8081/) || code_http="000"
+
+    # Vérifie que le code HTTP final est exactement 200.
+    if [ "$code_http" = "200" ]; then
 
         # Affiche le message de réussite du déploiement.
         echo "Déploiement réussi"
