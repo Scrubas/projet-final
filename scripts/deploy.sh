@@ -91,3 +91,42 @@ echo "Démarrage du nouveau conteneur..."
 # Démarre le site sur le port 8081.
 docker run -d --name site -p 8081:80 projet-final \
     || erreur "Impossible de démarrer le nouveau conteneur."
+# Informe l'utilisateur de la vérification du site.
+echo "Vérification du fonctionnement du site..."
+
+# Initialise le nombre de tentatives de connexion.
+tentative=1
+
+# Définit le nombre maximal de tentatives.
+max_tentatives=10
+
+# Vérifie la disponibilité du site avec plusieurs tentatives.
+while [ "$tentative" -le "$max_tentatives" ]; do
+
+    # Vérifie que le site répond sans erreur HTTP.
+    if curl --fail --silent --max-time 3 \
+        http://localhost:8081/ >/dev/null; then
+
+        # Affiche le message de réussite du déploiement.
+        echo "Déploiement réussi"
+
+        # Termine le script avec un code de succès.
+        exit 0
+    fi
+
+    # Attend avant une nouvelle tentative, sauf à la dernière.
+    if [ "$tentative" -lt "$max_tentatives" ]; then
+
+        # Affiche le numéro de la tentative échouée.
+        echo "Tentative $tentative/$max_tentatives échouée."
+
+        # Attend deux secondes avant de réessayer.
+        sleep 2
+    fi
+
+    # Incrémente le compteur de tentatives.
+    tentative=$((tentative + 1))
+done
+
+# Signale l'échec si le site reste inaccessible.
+erreur "Le site ne répond pas sur le port 8081."
