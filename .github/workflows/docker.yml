@@ -11,6 +11,10 @@ name: docker
 on:
   pull_request:
 
+# Limite les permissions du jeton GitHub à la lecture du dépôt.
+permissions:
+  contents: read
+
 jobs:
   # Job unique : son nom « build » est le nom du check visible dans la PR.
   build:
@@ -18,9 +22,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # Copie le code de la branche de la Pull Request dans la machine virtuelle.
+      # Récupère le code à tester pour la Pull Request.
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
+        with:
+          # Ne conserve pas les identifiants Git après le checkout.
+          persist-credentials: false
 
       # Affiche les fichiers utilisés par le build, pour prouver dans les
       # journaux que le dépôt a bien été récupéré.
