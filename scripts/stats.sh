@@ -30,11 +30,11 @@ docker info >/dev/null 2>&1 \
     || erreur "Docker n'est pas accessible."
 
 # Vérifie que le conteneur existe.
-docker container inspect "$conteneur" >/dev/null 2>&1 \
+docker container inspect -- "$conteneur" >/dev/null 2>&1 \
     || erreur "Le conteneur '$conteneur' n'existe pas."
 
 # Récupère les journaux du conteneur.
-if ! journaux=$(docker logs "$conteneur" 2>/dev/null); then
+if ! journaux=$(docker logs -- "$conteneur" 2>/dev/null); then
     erreur "Impossible de lire les journaux Docker."
 fi
 
