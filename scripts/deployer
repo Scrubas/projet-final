@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# Commande globale de déploiement du site Scrubas.
+
+# Résout le chemin réel de cette commande, même via un lien symbolique.
+chemin_commande=$(readlink -f -- "${BASH_SOURCE[0]}") || {
+    echo "Erreur : impossible de localiser la commande deployer." >&2
+    exit 1
+}
+
+# Localise le script de déploiement dans le même dossier.
+script_deploiement="$(dirname "$chemin_commande")/deploy.sh"
+
+# Vérifie que le script de déploiement existe.
+if [ ! -f "$script_deploiement" ]; then
+    echo "Erreur : le script deploy.sh est introuvable." >&2
+    exit 1
+fi
+
+# Vérifie que le script possède les permissions d'exécution.
+if [ ! -x "$script_deploiement" ]; then
+    echo "Erreur : le script deploy.sh n'est pas exécutable." >&2
+    exit 1
+fi
+
+# Exécute le script original et conserve son code de retour.
+exec "$script_deploiement" "$@"
