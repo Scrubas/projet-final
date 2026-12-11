@@ -56,9 +56,33 @@ fi
 # Vérifie si le dossier d'installation appartient au PATH.
 case ":$PATH:" in
     *":$destination:"*)
-        echo "La commande deployer est accessible depuis le PATH."
+
+        # Identifie la commande sélectionnée dans cet environnement Bash.
+        commande_active=$(command -v deployer) || commande_active=""
+
+        # Vérifie que la commande sélectionnée correspond au projet.
+        if [ -n "$commande_active" ] &&
+           [ -f "$commande_active" ] &&
+           [ "$(readlink -f -- "$commande_active")" = "$source" ]; then
+
+            echo "La commande deployer est accessible depuis le PATH."
+
+        else
+
+            # Signale un conflit de priorité sans modifier le PATH.
+            echo "Attention : la commande deployer du projet n'est pas prioritaire."
+
+            if [ -n "$commande_active" ]; then
+                echo "Commande sélectionnée : $commande_active"
+            fi
+
+            echo 'Vérifiez les commandes avec type -a deployer.'
+            echo 'Placez export PATH="$HOME/.local/bin:$PATH" dans ~/.bashrc si nécessaire.'
+        fi
         ;;
     *)
+
+        # Informe l'utilisateur que le dossier doit être ajouté au PATH.
         echo "Attention : $destination n'est pas dans le PATH."
         echo 'Ajoutez export PATH="$HOME/.local/bin:$PATH" à ~/.bashrc.'
         ;;
@@ -67,8 +91,11 @@ esac
 # Affiche le chemin de la commande installée.
 echo "Commande installée : $lien"
 
-# Indique comment utiliser la commande.
-echo "Pour déployer le site, exécutez : deployer"
+# Indique comment vérifier la commande dans le terminal utilisateur.
+echo "Avant utilisation, vérifiez la commande avec : type -a deployer"
+
+# Permet d'utiliser explicitement la commande du projet.
+echo 'Pour utiliser directement la commande installée : "$HOME/.local/bin/deployer"'
 
 # Termine l'installation avec un code de succès.
 exit 0

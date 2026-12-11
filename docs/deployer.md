@@ -178,6 +178,57 @@ Le fichier deployer localise et exécute deploy.sh.
 
 Le fichier deploy.sh contient toute la logique de déploiement.
 
+## Vérification de la priorité dans le PATH
+
+Plusieurs commandes peuvent porter le nom deployer.
+
+L'installateur vérifie que le dossier d'installation
+appartient au PATH et que la commande sélectionnée dans
+son environnement Bash correspond au script du projet.
+
+Après installation, vérifier également la commande
+sélectionnée dans son terminal :
+
+```bash
+type -a deployer
+command -v deployer
+```
+
+Si une autre commande est prioritaire, vérifier les
+alias, les fonctions et l'ordre des dossiers du PATH.
+
+Pour donner la priorité au dossier d'installation,
+ajouter si nécessaire dans ~/.bashrc :
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Puis recharger la configuration et vider le cache
+des commandes de Bash :
+
+```bash
+source ~/.bashrc
+hash -r
+type -a deployer
+command -v deployer
+```
+
+Un alias ou une fonction peut rester prioritaire sur
+les commandes du PATH. Vérifier son origine avant
+toute modification.
+
+Il est également possible d'utiliser directement
+la commande installée :
+
+```bash
+"$HOME/.local/bin/deployer"
+```
+
+L'installateur ne modifie automatiquement ni le PATH,
+ni le fichier ~/.bashrc, ni les autres commandes
+existantes.
+
 ## Désinstallation
 
 Les commandes suivantes doivent être exécutées depuis
