@@ -1,4 +1,3 @@
-
 #!/bin/bash
 
 # Script d'analyse des statistiques de fréquentation du site Scrubas.
