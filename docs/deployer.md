@@ -180,8 +180,11 @@ Le fichier deploy.sh contient toute la logique de déploiement.
 
 ## Désinstallation
 
-Depuis la racine du dépôt, vérifier que le lien installé
-correspond bien à la commande du projet :
+Les commandes suivantes doivent être exécutées depuis
+la racine du dépôt projet-final.
+
+Vérifier que le lien installé correspond bien à la
+commande du projet :
 
 ```bash
 ls -l "$HOME/.local/bin/deployer"
@@ -189,17 +192,35 @@ ls -l "$HOME/.local/bin/deployer"
 readlink -f "$HOME/.local/bin/deployer"
 ```
 
-Supprimer uniquement le lien correspondant au projet :
+Supprimer uniquement le lien correspondant au projet,
+après vérification de l'existence du script et de la
+résolution des deux chemins :
 
 ```bash
-if [ -L "$HOME/.local/bin/deployer" ] &&
-   [ "$(readlink -f "$HOME/.local/bin/deployer")" = \
-     "$(readlink -f scripts/deployer)" ]; then
-    rm -- "$HOME/.local/bin/deployer"
+# Définit le chemin du lien symbolique installé.
+lien="$HOME/.local/bin/deployer"
+
+# Résout la cible du lien symbolique.
+cible=$(readlink -f -- "$lien") || cible=""
+
+# Résout le chemin attendu de la commande du projet.
+attendu=$(readlink -f -- scripts/deployer) || attendu=""
+
+# Supprime uniquement un lien valide correspondant au projet.
+if [ -L "$lien" ] &&
+   [ -f scripts/deployer ] &&
+   [ -n "$cible" ] &&
+   [ -n "$attendu" ] &&
+   [ "$cible" = "$attendu" ]; then
+    rm -- "$lien"
 else
     echo "Lien non reconnu : aucune suppression."
 fi
 ```
+
+Si le script du projet est absent, si un chemin ne peut
+pas être résolu ou si le lien appartient à un autre outil,
+aucune suppression n'est effectuée.
 
 Cette opération ne supprime ni les scripts du dépôt,
 ni les images Docker, ni les conteneurs.
