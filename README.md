@@ -124,7 +124,7 @@ Le site est accessible avec le nom de domaine local `scrubas.test`.
 Ajouter ce nom dans le fichier `/etc/hosts` du serveur :
 
 ```bash
-echo "127.0.0.1 scrubas.test" | sudo tee -a /etc/hosts
+grep -q "scrubas.test" /etc/hosts || echo "127.0.0.1 scrubas.test" | sudo tee -a /etc/hosts
 ```
 
 Vérifier la résolution du nom :
@@ -139,8 +139,8 @@ Résultat attendu :
 127.0.0.1       scrubas.test
 ```
 
-Cette commande n'ajoute la ligne qu'une fois : ne pas la relancer
-si `scrubas.test` est déjà présent dans `/etc/hosts`.
+La ligne n'est ajoutée que si `scrubas.test` est absent de `/etc/hosts` :
+la commande peut être relancée sans créer de doublon.
 
 ## Docker
 
