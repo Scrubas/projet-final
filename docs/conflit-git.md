@@ -58,6 +58,10 @@ Cette Pull Request doit être fusionnée en premier.
 La branche `docs/12-conflit-readme` est réalisée
 par hugofds78 dans le cadre de l'issue #12.
 
+Sa Pull Request est la suivante :
+
+https://github.com/Scrubas/projet-final/pull/24
+
 Elle contient :
 
 - une modification du titre du README ;
@@ -136,6 +140,17 @@ Fusionner main dans la branche de travail :
 git merge main
 ```
 
+La sortie attendue dans le scénario préparé est :
+
+```text
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Cette sortie est indicative. Le conflit réel devra
+être constaté après la fusion effective de la PR #23.
+
 En cas de conflit, examiner son état :
 
 ```bash
@@ -178,6 +193,44 @@ La résolution doit :
 - supprimer les marqueurs de conflit ;
 - ne perdre aucune contribution utile.
 
+Le README initial ne contient qu'une ligne.
+
+Le scénario préparé doit donc produire un bloc
+de conflit comprenant :
+
+- côté HEAD : le titre de la branche B ;
+- côté main : le titre et le contenu complet du README
+  rédigé dans la branche A.
+
+La taille exacte du bloc dépendra de la version finale
+du README fusionné dans la PR #23.
+
+Procéder manuellement dans l'ordre suivant :
+
+1. Supprimer le marqueur de début du conflit.
+2. Supprimer la ligne contenant le titre côté HEAD.
+3. Supprimer le marqueur de séparation des versions.
+4. Dans le contenu venant de main, remplacer uniquement
+   la première ligne par le titre final convenu.
+5. Conserver toutes les autres lignes de ce contenu.
+6. Supprimer le marqueur de fin du conflit.
+7. Enregistrer le fichier et quitter nano.
+
+Ne supprimer aucune section de la documentation
+de la branche A.
+
+Si une erreur survient avant le commit de fusion,
+il est possible d'annuler la fusion en cours :
+
+```bash
+git merge --abort
+```
+
+Cette commande permet de revenir à l'état précédant
+la fusion lorsque le dépôt était propre au départ.
+Elle abandonne les modifications effectuées pendant
+la résolution en cours.
+
 Le titre final prévu est :
 
 ```markdown
@@ -207,6 +260,7 @@ Lorsque toutes les vérifications sont réussies :
 ```bash
 git add README.md
 git diff --cached --check
+git diff --cached main -- README.md
 git status
 ```
 
@@ -287,38 +341,56 @@ en fusionnant main dans la branche B.
 Les preuves suivantes seront collectées pendant
 les véritables manipulations :
 
-| Preuve | Contenu |
-|---|---|
-| 01 | Commit de départ commun aux deux branches |
-| 02 | Pull Request A |
-| 03 | Pull Request B |
-| 04 | Fusion de la Pull Request A |
-| 05 | Conflit constaté sur GitHub |
-| 06 | Conflit constaté dans le terminal |
-| 07 | Marqueurs de conflit dans README.md |
-| 08 | Résolution et commit de fusion |
-| 09 | Pull Request B sans conflit et build réussi |
-| 10 | Approbation et fusion définitive |
+| Preuve | Nom du fichier | Contenu | Emplacement |
+|---|---|---|---|
+| 01 | `conflit-01-branches.png` | Commit de départ commun | `docs/screenshots/` |
+| 02 | `conflit-02-pr-a.png` | Pull Request A | `docs/screenshots/` |
+| 03 | `conflit-03-pr-b.png` | Pull Request B | `docs/screenshots/` |
+| 04 | `conflit-04-fusion-pr-a.png` | Fusion de la PR A | `docs/screenshots/` |
+| 05 | `conflit-05-conflit-github.png` | Conflit sur GitHub | `docs/screenshots/` |
+| 06 | `conflit-06-conflit-terminal.png` | Conflit dans le terminal | `docs/screenshots/` |
+| 07 | `conflit-07-marqueurs.png` | Marqueurs dans README.md | `docs/screenshots/` |
+| 08 | `conflit-08-resolution.png` | Résolution et commit de fusion | `docs/screenshots/` |
+| 09 | `conflit-09-pr-b-resolue.png` | PR B sans conflit et build réussi | Commentaire de l'issue #12 et dossier de soutenance #14 |
+| 10 | `conflit-10-approbation.png` | Approbation et fusion définitive | Commentaire de l'issue #12 et dossier de soutenance #14 |
 
-Les captures seront conservées dans le dossier
-de preuves de l'issue #12.
+Les captures 01 à 08 seront ajoutées dans le dépôt
+avant la dernière revue de la Pull Request B.
 
-Les captures réalisées après la dernière
-approbation seront conservées séparément pour
-ne pas provoquer de nouveau push inutile.
+Elles utiliseront le préfixe `conflit-` afin de ne pas
+entrer en collision avec les captures de l'issue #9.
+
+Les captures 09 et 10 seront conservées séparément,
+après la dernière publication de modifications.
+
+La capture 10 ne pourra être réalisée qu'après
+l'approbation et la fusion effective de la PR B.
+
+Cette organisation évite un nouveau commit qui pourrait
+invalider l'approbation définitive.
+
+Seules les preuves provenant de manipulations réelles
+seront publiées.
 
 ## 17. Résultats de la démonstration
 
 Statut : démonstration en préparation.
 
 Cette section sera complétée après les
-manipulations réelles.
+manipulations réelles, avant la dernière revue.
+
+Les résultats disponibles uniquement après la dernière publication de modifications
+(check build final, approbation définitive et fusion de B)
+seront consignés dans un commentaire de l'issue #12
+et dans le dossier de soutenance #14.
+
+Les résultats non encore observés restent en attente.
 
 | Élément | Résultat |
 |---|---|
 | Commit de départ commun | c5e9d92f4a0fd291bc14047958e9a53ccdcb683d |
 | Pull Request A | #23 |
-| Pull Request B | À compléter |
+| Pull Request B | #24 |
 | Commit de fusion de A | À compléter |
 | Conflit constaté | En attente |
 | Commit de résolution | À compléter |
@@ -337,6 +409,9 @@ capacité de l'équipe à gérer des modifications
 concurrentes, à résoudre un conflit manuellement
 et à préserver l'intégralité du travail réalisé.
 
-La conclusion définitive sera rédigée après
-la résolution et la fusion effective des deux
-Pull Requests.
+La conclusion concernant la résolution du conflit
+sera rédigée avant la dernière revue de la PR B.
+
+Le bilan définitif de la fusion sera consigné dans
+un commentaire de l'issue #12 et dans le dossier
+de soutenance #14.

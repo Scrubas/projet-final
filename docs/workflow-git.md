@@ -6,6 +6,7 @@ utilisées par l'équipe pour développer et maintenir le projet.
 ## 1. Organisation des tâches
 
 Chaque travail est associé à une issue GitHub.
+L'issue est assignée au membre responsable de sa réalisation.
 
 Une issue doit préciser :
 - le contexte et l'objectif de la tâche ;
@@ -62,6 +63,18 @@ Les modifications doivent être :
 Les commits doivent représenter des étapes de travail
 distinctes et utiliser des messages explicites.
 
+Les messages suivent la convention `type: description`.
+
+Les types utilisés dans le projet sont :
+
+- `feat` : nouvelle fonctionnalité ;
+- `fix` : correction ;
+- `docs` : documentation ;
+- `chore` : configuration ou maintenance ;
+- `refactor` : réorganisation du code ;
+- `test` : ajout ou modification de tests ;
+- `ci` : intégration continue.
+
 Exemple :
 
 ```bash
@@ -99,19 +112,45 @@ La Pull Request doit :
 Chaque Pull Request doit faire l'objet d'une revue
 par un autre membre de l'équipe.
 
-Le relecteur :
-1. examine les fichiers modifiés ;
-2. vérifie la conformité aux critères d'acceptation ;
-3. ajoute des commentaires si nécessaire ;
-4. demande des corrections lorsque cela est justifié ;
-5. vérifie les corrections après leur publication ;
-6. approuve la Pull Request lorsque tout est conforme.
+Le circuit de revue prévu par le modèle de Pull Request
+du projet est obligatoire.
+
+Le déroulement est le suivant :
+
+1. Le relecteur examine les fichiers modifiés.
+2. Il vérifie les critères d'acceptation.
+3. Il publie un commentaire directement sur une ligne
+   des fichiers modifiés.
+4. Il soumet une demande de modification avec
+   `Request changes`.
+5. L'auteur réalise la correction sur la même branche
+   et publie un nouveau commit.
+6. Le relecteur examine ce commit et vérifie la correction
+   ainsi que l'absence de régression.
+7. Le relecteur résout les conversations traitées.
+8. Il soumet une revue `Approve` lorsque tout est conforme.
+
+Les remarques doivent correspondre à de véritables
+améliorations ou anomalies. Aucune correction artificielle
+ne doit être inventée pour satisfaire la procédure.
 
 Les conversations doivent être résolues avant la fusion.
 
-Une nouvelle modification publiée après une approbation
-peut invalider cette dernière. Une nouvelle approbation
-est alors nécessaire.
+Le Ruleset Protect main active la règle
+`dismiss_stale_reviews_on_push`.
+
+Lorsqu'un nouveau commit publié modifie les changements
+déjà examinés, GitHub annule automatiquement les
+approbations devenues obsolètes.
+
+Un changement de base introduisant de nouvelles
+modifications entraîne également une nouvelle validation.
+
+Une nouvelle approbation est obligatoire lorsque
+l'approbation précédente a été annulée.
+
+Par conséquent, après chaque publication de modifications,
+l'équipe vérifie de nouveau le statut des approbations.
 
 ## 6. Protection de la branche main
 
@@ -132,8 +171,20 @@ Les règles principales sont :
 Le workflow GitHub Actions exécute notamment le check
 `build`, qui vérifie la construction de l'image Docker.
 
-Ce contrôle ne remplace pas les tests fonctionnels
-des scripts du projet.
+Le check `build` vérifie la construction de l'image
+Docker avec la commande :
+
+```bash
+docker build -t projet-final .
+```
+
+Il ne démarre pas de conteneur et ne réalise pas
+de requête HTTP avec `curl`.
+
+Il n'exécute pas non plus `deploy.sh` ni `stats.sh`.
+
+Un build réussi ne remplace donc pas les tests
+fonctionnels des scripts et du site web.
 
 ## 7. Mise à jour d'une branche de travail
 
@@ -166,8 +217,15 @@ Publier ensuite la branche :
 git push origin nom-de-branche
 ```
 
-Les vérifications et les approbations doivent être
-de nouveau validées si nécessaire.
+Après la publication de la branche mise à jour,
+les vérifications obligatoires doivent réussir sur
+la nouvelle version de la Pull Request.
+
+Le statut des approbations doit également être vérifié.
+
+Si les modifications publiées ou le changement de base
+ont rendu l'approbation obsolète, une nouvelle
+approbation indépendante est obligatoire avant la fusion.
 
 ## 8. Fusion d'une Pull Request
 
