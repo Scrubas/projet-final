@@ -222,6 +222,11 @@ Le script `scripts/deploy.sh` réalise les étapes suivantes :
 10. Il vérifie jusqu'à dix fois, toutes les deux secondes,
     que le site répond avec le code HTTP 200.
 
+Juste après le démarrage du conteneur, Apache peut ne pas encore répondre :
+le script affiche alors par exemple `Tentative 1/10 échouée.` et réessaie
+automatiquement. Ce message n'indique pas une erreur tant que le script
+se termine par `Déploiement réussi`.
+
 En cas de succès, il affiche `Déploiement réussi` et retourne le code 0.
 En cas d'échec, il affiche un message commençant par `Erreur :`
 et retourne le code 1.
@@ -248,11 +253,13 @@ Il accepte un argument facultatif : le nom d'un autre conteneur.
 ./scripts/stats.sh nom_du_conteneur
 ```
 
-Exemple de résultat :
+Résultat obtenu lors du test réel sur le serveur, après le déploiement,
+cinq requêtes vers la page d'accueil (dont la vérification faite par
+`deploy.sh`) et une requête vers une page inexistante :
 
 ```text
-Requêtes : 12
-Erreurs 404 : 2
+Requêtes : 6
+Erreurs 404 : 1
 IP la plus active : 172.17.0.1
 Page la plus demandée : /
 ```
@@ -350,6 +357,24 @@ Consulter les journaux Apache du conteneur :
 ```bash
 docker logs site
 ```
+
+## Captures de validation
+
+Les captures suivantes ont été réalisées lors de tests réels
+sur un serveur Ubuntu 24.04 LTS (machine virtuelle Multipass)
+avec Docker 29.1.3.
+
+### Exécution de deploy.sh
+
+![Exécution réussie de ./scripts/deploy.sh](docs/screenshots/deploy.png)
+
+### Réponse du site avec curl
+
+![Résultat de curl http://scrubas.test:8081](docs/screenshots/curl-scrubas.png)
+
+### Résultat de stats.sh
+
+![Résultat de ./scripts/stats.sh](docs/screenshots/stats.png)
 
 ## Fonctionnalités bonus
 
