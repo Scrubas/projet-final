@@ -142,6 +142,12 @@ Résultat attendu :
 La ligne n'est ajoutée que si `scrubas.test` est absent de `/etc/hosts` :
 la commande peut être relancée sans créer de doublon.
 
+Sous WSL, selon sa configuration (option `generateHosts` du fichier
+`/etc/wsl.conf`), le fichier `/etc/hosts` peut être régénéré
+automatiquement au démarrage de la distribution. Si `getent hosts scrubas.test`
+ne renvoie plus rien, il suffit de relancer la commande de configuration
+ci-dessus.
+
 ## Docker
 
 ### Image du site
@@ -438,10 +444,10 @@ La branche `main` est protégée : Pull Request obligatoire,
 une approbation, conversations résolues, check `build` réussi
 et historique linéaire.
 
-| Membre | Responsable de | Relecteur de |
-|---|---|---|
-| @hugofds78 | Modèles GitHub (#3), `deploy.sh` (#7), commande `deployer` (#11), conflit de fusion Git (#12), rendu final (#14) | Site web (#5), intégration continue (#10) |
-| @MeteoreStars | Site web (#5) | Dockerfile (#6), conflit de fusion Git (#12), rendu final (#14) |
-| @sekiedo | Dockerfile et `.dockerignore` (#6), GitHub Actions (#10) | Documentation (#9) |
-| @nsemkoub-blip | `stats.sh` (#8) | `deploy.sh` (#7), tests et validation (#13) |
-| @kobeissiy-cyber | Documentation (#9), tests et validation (#13) | `stats.sh` (#8), commande `deployer` (#11) |
+| Membre | Responsable de | Collaborateur de | Relecteur de |
+|---|---|---|---|
+| @hugofds78 | Modèles GitHub (#3), `deploy.sh` (#7), commande `deployer` (#11), conflit de fusion Git (#12), rendu final (#14) | — | Site web (#5), intégration continue (#10) |
+| @MeteoreStars | Site web (#5) | — | Dockerfile (#6), conflit de fusion Git (#12), rendu final (#14) |
+| @sekiedo | Dockerfile et `.dockerignore` (#6), GitHub Actions (#10) | — | Documentation (#9) |
+| @nsemkoub-blip | `stats.sh` (#8) | — | `deploy.sh` (#7), tests et validation (#13) |
+| @kobeissiy-cyber | Documentation (#9), tests et validation (#13) | Conflit de fusion Git (#12) | `stats.sh` (#8), commande `deployer` (#11) |
