@@ -416,7 +416,7 @@ et historique linéaire.
 | Membre | Responsable de | Relecteur de |
 |---|---|---|
 | @hugofds78 | Modèles GitHub (#3), `deploy.sh` (#7), commande `deployer` (#11), conflit de fusion Git (#12), rendu final (#14) | Site web (#5), intégration continue (#10) |
-| @MeteoreStars | Site web (#5) | Dockerfile (#6), rendu final (#14) |
+| @MeteoreStars | Site web (#5) | Dockerfile (#6), conflit de fusion Git (#12), rendu final (#14) |
 | @sekiedo | Dockerfile et `.dockerignore` (#6), GitHub Actions (#10) | Documentation (#9) |
 | @nsemkoub-blip | `stats.sh` (#8) | `deploy.sh` (#7), tests et validation (#13) |
 | @kobeissiy-cyber | Documentation (#9), tests et validation (#13) | `stats.sh` (#8), commande `deployer` (#11) |
