@@ -230,3 +230,193 @@ et retourne le code 1.
 ./scripts/deploy.sh
 echo "Code de retour : $?"
 ```
+
+## Statistiques de fréquentation
+
+### Utilisation de stats.sh
+
+Le script `scripts/stats.sh` analyse les journaux Apache
+du conteneur `site` :
+
+```bash
+./scripts/stats.sh
+```
+
+Il accepte un argument facultatif : le nom d'un autre conteneur.
+
+```bash
+./scripts/stats.sh nom_du_conteneur
+```
+
+Exemple de résultat :
+
+```text
+Requêtes : 12
+Erreurs 404 : 2
+IP la plus active : 172.17.0.1
+Page la plus demandée : /
+```
+
+### Fonctionnement de stats.sh
+
+1. Il refuse plus d'un argument et utilise `site` par défaut.
+2. Il vérifie la présence des commandes nécessaires
+   (`docker`, `grep`, `cut`, `sort`, `uniq`, `head`)
+   et l'accès au moteur Docker.
+3. Il vérifie que le conteneur existe.
+4. Il récupère les journaux avec `docker logs`.
+5. Il ne conserve que les véritables lignes de requêtes HTTP Apache.
+6. Il calcule les quatre indicateurs :
+   - nombre total de requêtes ;
+   - nombre d'erreurs 404 ;
+   - adresse IP la plus active ;
+   - page la plus demandée.
+
+En cas d'égalité, l'ordre de tri est rendu stable avec `LC_ALL=C`.
+En cas d'erreur, le script affiche un message commençant par
+`Erreur :` et retourne le code 1.
+
+Les statistiques ne portent que sur le conteneur en cours :
+un redéploiement crée un nouveau conteneur, dont les journaux
+repartent de zéro.
+
+## Droits d'exécution des scripts
+
+Les scripts sont enregistrés comme exécutables dans Git :
+ils peuvent être lancés directement après un `git clone`.
+
+Vérifier les droits enregistrés dans Git :
+
+```bash
+git ls-files -s scripts/
+```
+
+Le mode attendu pour chaque script est `100755`.
+
+Vérifier les droits sur le serveur :
+
+```bash
+ls -l scripts/
+```
+
+Si un script n'est pas exécutable, rétablir le droit localement :
+
+```bash
+chmod +x scripts/deploy.sh scripts/stats.sh scripts/deployer scripts/install-deployer.sh
+```
+
+Pour enregistrer ce droit dans Git, sur une branche de travail :
+
+```bash
+git update-index --chmod=+x scripts/nom_du_script
+```
+
+## Commandes de vérification
+
+Vérifier l'image Docker construite :
+
+```bash
+docker image ls projet-final
+```
+
+Vérifier que le conteneur `site` est démarré et publie le port 8081 :
+
+```bash
+docker ps --filter name=site
+```
+
+Vérifier la réponse du site avec le nom de domaine local :
+
+```bash
+curl http://scrubas.test:8081
+```
+
+La commande doit afficher le code HTML de la page d'accueil.
+
+Vérifier uniquement le code HTTP :
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://scrubas.test:8081
+```
+
+Résultat attendu :
+
+```text
+200
+```
+
+Consulter les journaux Apache du conteneur :
+
+```bash
+docker logs site
+```
+
+## Fonctionnalités bonus
+
+### Commande globale deployer
+
+La commande `deployer` permet de lancer le déploiement depuis
+n'importe quel répertoire du serveur. Elle réutilise
+`scripts/deploy.sh` sans dupliquer sa logique.
+
+Installation depuis la racine du dépôt :
+
+```bash
+./scripts/install-deployer.sh
+```
+
+Utilisation :
+
+```bash
+deployer
+```
+
+Le dossier `~/.local/bin` doit appartenir au PATH.
+L'installation, la configuration du PATH, la désinstallation et
+les limites sont détaillées dans [docs/deployer.md](docs/deployer.md).
+
+### Intégration continue avec GitHub Actions
+
+Le workflow `.github/workflows/docker.yml` s'exécute sur chaque
+Pull Request. Il construit l'image Docker avec la même commande
+que sur le serveur :
+
+```bash
+docker build -t projet-final .
+```
+
+Le check `build` est obligatoire pour fusionner dans `main` :
+une Pull Request dont l'image ne se construit pas ne peut pas
+être fusionnée.
+
+### Argument facultatif de stats.sh
+
+Le script `stats.sh` peut analyser un autre conteneur que `site`
+en passant son nom en argument (voir
+[Statistiques de fréquentation](#statistiques-de-fréquentation)).
+
+## Contributions
+
+L'équipe suit un circuit commun :
+
+1. une issue GitHub décrit chaque tâche, avec un responsable
+   et un relecteur ;
+2. le responsable travaille sur une branche nommée
+   `type/numero-description` ;
+3. il réalise au moins trois commits explicites ;
+4. il ouvre une Pull Request avec le modèle du dépôt
+   et la mention `Closes #numero` ;
+5. le relecteur commente, demande des corrections, puis approuve ;
+6. la Pull Request est fusionnée avec Squash and merge.
+
+La branche `main` est protégée : Pull Request obligatoire,
+une approbation, conversations résolues, check `build` réussi
+et historique linéaire.
+
+| Membre | Responsable de | Relecteur de |
+|---|---|---|
+| @hugofds78 | Modèles GitHub (#3), `deploy.sh` (#7), commande `deployer` (#11), rendu final (#14) | Site web (#5), intégration continue (#10), conflit Git (#12) |
+| @MeteoreStars | Site web (#5), conflit de fusion Git (#12) | Dockerfile (#6), rendu final (#14) |
+| @sekiedo | Dockerfile et `.dockerignore` (#6), GitHub Actions (#10) | Documentation (#9) |
+| @nsemkoub-blip | `stats.sh` (#8) | `deploy.sh` (#7), tests et validation (#13) |
+| @kobeissiy-cyber | Documentation (#9), tests et validation (#13) | `stats.sh` (#8), commande `deployer` (#11) |
