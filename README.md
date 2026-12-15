@@ -1,1 +1,1 @@
-# Projet final - Scrubas
+# Scrubas - Projet final : site web, Docker et déploiement
