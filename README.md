@@ -21,8 +21,8 @@ de déployer et d'utiliser le projet sur un nouveau serveur Linux.
 
 | Membre | Rôle principal |
 |---|---|
-| [@hugofds78](https://github.com/hugofds78) | Organisation GitHub, script de déploiement, commande `deployer` |
-| [@MeteoreStars](https://github.com/MeteoreStars) | Site web, conflit de fusion Git |
+| [@hugofds78](https://github.com/hugofds78) | Organisation GitHub, script de déploiement, commande `deployer`, conflit de fusion Git |
+| [@MeteoreStars](https://github.com/MeteoreStars) | Site web |
 | [@sekiedo](https://github.com/sekiedo) | Dockerfile, intégration continue |
 | [@nsemkoub-blip](https://github.com/nsemkoub-blip) | Script de statistiques |
 | [@kobeissiy-cyber](https://github.com/kobeissiy-cyber) | Documentation, tests et validation |
@@ -415,8 +415,8 @@ et historique linéaire.
 
 | Membre | Responsable de | Relecteur de |
 |---|---|---|
-| @hugofds78 | Modèles GitHub (#3), `deploy.sh` (#7), commande `deployer` (#11), rendu final (#14) | Site web (#5), intégration continue (#10), conflit Git (#12) |
-| @MeteoreStars | Site web (#5), conflit de fusion Git (#12) | Dockerfile (#6), rendu final (#14) |
+| @hugofds78 | Modèles GitHub (#3), `deploy.sh` (#7), commande `deployer` (#11), conflit de fusion Git (#12), rendu final (#14) | Site web (#5), intégration continue (#10) |
+| @MeteoreStars | Site web (#5) | Dockerfile (#6), rendu final (#14) |
 | @sekiedo | Dockerfile et `.dockerignore` (#6), GitHub Actions (#10) | Documentation (#9) |
 | @nsemkoub-blip | `stats.sh` (#8) | `deploy.sh` (#7), tests et validation (#13) |
 | @kobeissiy-cyber | Documentation (#9), tests et validation (#13) | `stats.sh` (#8), commande `deployer` (#11) |
