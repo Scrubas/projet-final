@@ -55,7 +55,7 @@ projet-final/
 │   ├── screenshots/             Captures et preuves de validation
 │   ├── soutenance.md            Organisation de la soutenance
 │   ├── validation.md            Rapport de validation finale
-│   └── workflow-git.md           Workflow Git de l'équipe
+│   └── workflow-git.md          Workflow Git de l'équipe
 ├── scripts/
 │   ├── deploy.sh                Déploiement du site
 │   ├── stats.sh                 Statistiques de fréquentation
@@ -276,9 +276,8 @@ Tentative 1/10 échouée.
 ```
 
 Le script réessaie automatiquement. Ces messages peuvent correspondre
-à un délai de démarrage temporaire. Le déploiement n'est considéré
-comme réussi que si le script affiche `Déploiement réussi`
-et retourne le code 0.
+à un délai de démarrage temporaire et ne signifient pas nécessairement
+que le déploiement a échoué.
 
 En cas de succès, il affiche `Déploiement réussi` et retourne le code 0.
 En cas d'échec, il affiche un message commençant par `Erreur :`
