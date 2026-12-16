@@ -346,7 +346,7 @@ Les dix fichiers sont au format PNG.
 
 Les captures 09 et 10 ont été conservées dans
 un commentaire de l'issue #12 et ajoutées au dossier
-de soutenance dans le cadre de l'issue #14.
+des preuves techniques dans le cadre de l'issue #14.
 
 Cette organisation a permis de préserver l'approbation
 de la PR #24 avant sa fusion.

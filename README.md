@@ -53,7 +53,6 @@ projet-final/
 │   ├── conflit-git.md           Résolution du conflit Git
 │   ├── deployer.md              Documentation de la commande deployer
 │   ├── screenshots/             Captures et preuves de validation
-│   ├── soutenance.md            Organisation de la soutenance
 │   ├── validation.md            Rapport de validation finale
 │   └── workflow-git.md          Workflow Git de l'équipe
 ├── scripts/
@@ -76,7 +75,6 @@ projet-final/
 - [Résolution du conflit Git](docs/conflit-git.md)
 - [Commande deployer](docs/deployer.md)
 - [Rapport de validation finale](docs/validation.md)
-- [Organisation de la soutenance](docs/soutenance.md)
 
 ## Prérequis
 
@@ -427,6 +425,33 @@ avec Docker 29.1.3.
 ### Résultat de stats.sh
 
 ![Résultat de ./scripts/stats.sh](docs/screenshots/stats.png)
+
+## Validation du projet
+
+Le [rapport de validation finale](docs/validation.md) présente
+les tests réalisés sur une machine virtuelle Ubuntu 24.04 LTS neuve.
+
+Version fonctionnelle testée : `2df2fe6`.
+
+| Résultat | Nombre |
+|---|---:|
+| Cas de test | 43 |
+| PASS | 42 |
+| Dont PASS avec réserve | 5 |
+| FAIL | 0 |
+| BLOCKED | 0 |
+| NOT RUN | 1 |
+
+Le cas non exécuté concerne une tentative de push direct sur main,
+interdite par les règles du projet.
+
+Les anomalies documentaires A1, A2, A3, A4, A6 et A7
+ont ensuite été corrigées. L'historique concernant A5
+a été conservé sans réécriture.
+
+Le rapport original est conservé comme preuve des tests réalisés.
+Les corrections documentaires ultérieures ne constituent pas
+une nouvelle exécution des tests fonctionnels.
 
 ## Fonctionnalités bonus
 

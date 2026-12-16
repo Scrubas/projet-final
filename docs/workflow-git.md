@@ -257,7 +257,7 @@ L'équipe applique les règles suivantes :
 - vérifier les changements avant chaque commit ;
 - tester les fonctionnalités avant de demander une revue ;
 - ne pas fusionner une Pull Request sans approbation ;
-- conserver les preuves utiles pour la soutenance.
+- conserver les preuves des vérifications et du conflit résolu.
 
 ## 10. Exercice de résolution de conflit
 
