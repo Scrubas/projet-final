@@ -53,7 +53,6 @@ projet-final/
 │   ├── conflit-git.md           Résolution du conflit Git
 │   ├── deployer.md              Documentation de la commande deployer
 │   ├── screenshots/             Captures et preuves de validation
-│   ├── soutenance.md            Organisation de la soutenance
 │   ├── validation.md            Rapport de validation finale
 │   └── workflow-git.md          Workflow Git de l'équipe
 ├── scripts/
@@ -76,7 +75,6 @@ projet-final/
 - [Résolution du conflit Git](docs/conflit-git.md)
 - [Commande deployer](docs/deployer.md)
 - [Rapport de validation finale](docs/validation.md)
-- [Organisation de la soutenance](docs/soutenance.md)
 
 ## Prérequis
 
