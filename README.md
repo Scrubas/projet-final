@@ -50,8 +50,12 @@ projet-final/
 │   └── workflows/
 │       └── docker.yml           Vérification du build Docker sur chaque PR
 ├── docs/
+│   ├── conflit-git.md           Résolution du conflit Git
 │   ├── deployer.md              Documentation de la commande deployer
-│   └── screenshots/             Captures de validation
+│   ├── screenshots/             Captures et preuves de validation
+│   ├── soutenance.md            Organisation de la soutenance
+│   ├── validation.md            Rapport de validation finale
+│   └── workflow-git.md          Workflow Git de l'équipe
 ├── scripts/
 │   ├── deploy.sh                Déploiement du site
 │   ├── stats.sh                 Statistiques de fréquentation
@@ -66,6 +70,14 @@ projet-final/
 └── README.md
 ```
 
+### Documentation complémentaire
+
+- [Workflow Git](docs/workflow-git.md)
+- [Résolution du conflit Git](docs/conflit-git.md)
+- [Commande deployer](docs/deployer.md)
+- [Rapport de validation finale](docs/validation.md)
+- [Organisation de la soutenance](docs/soutenance.md)
+
 ## Prérequis
 
 Sur le serveur Linux (Ubuntu ou Ubuntu sous WSL) :
@@ -77,6 +89,27 @@ Sur le serveur Linux (Ubuntu ou Ubuntu sous WSL) :
 - un accès à Internet pour cloner le dépôt et télécharger
   l'image `php:8.4-apache` ;
 - le port 8081 libre sur le serveur.
+
+### Installation des outils sur Ubuntu
+
+Sur un serveur Ubuntu neuf, installer les outils manquants :
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl
+```
+
+Si Docker n'est pas encore installé :
+
+```bash
+sudo apt-get install -y docker.io
+```
+
+Le paquet Ubuntu `docker.io` a été utilisé lors de la validation
+sur la machine virtuelle Ubuntu 24.04 LTS.
+
+Si un moteur Docker fonctionnel est déjà disponible, notamment sous WSL,
+il n'est pas nécessaire de le réinstaller.
 
 Vérifier les outils installés :
 
@@ -98,6 +131,12 @@ l'utilisateur au groupe `docker`, puis fermer et rouvrir la session :
 ```bash
 sudo usermod -aG docker "$USER"
 ```
+
+Attention : l'appartenance au groupe `docker` confère des privilèges
+équivalents à ceux de root. Réserver cet accès aux utilisateurs autorisés.
+
+Documentation officielle :
+https://docs.docker.com/engine/install/linux-postinstall/
 
 ## Installation sur un serveur neuf
 
@@ -228,10 +267,17 @@ Le script `scripts/deploy.sh` réalise les étapes suivantes :
 10. Il vérifie jusqu'à dix fois, toutes les deux secondes,
     que le site répond avec le code HTTP 200.
 
-Juste après le démarrage du conteneur, Apache peut ne pas encore répondre :
-le script affiche alors par exemple `Tentative 1/10 échouée.` et réessaie
-automatiquement. Ce message n'indique pas une erreur tant que le script
-se termine par `Déploiement réussi`.
+Juste après le démarrage du conteneur, Apache peut ne pas encore répondre.
+Lors des tests, les messages suivants ont été observés :
+
+```text
+curl: (56) Recv failure: Connection reset by peer
+Tentative 1/10 échouée.
+```
+
+Le script réessaie automatiquement. Ces messages peuvent correspondre
+à un délai de démarrage temporaire et ne signifient pas nécessairement
+que le déploiement a échoué.
 
 En cas de succès, il affiche `Déploiement réussi` et retourne le code 0.
 En cas d'échec, il affiche un message commençant par `Erreur :`
@@ -448,6 +494,6 @@ et historique linéaire.
 |---|---|---|---|
 | @hugofds78 | Modèles GitHub (#3), `deploy.sh` (#7), commande `deployer` (#11), conflit de fusion Git (#12), rendu final (#14) | — | Site web (#5), intégration continue (#10) |
 | @MeteoreStars | Site web (#5) | — | Dockerfile (#6), conflit de fusion Git (#12), rendu final (#14) |
-| @sekiedo | Dockerfile et `.dockerignore` (#6), GitHub Actions (#10) | — | Documentation (#9) |
+| @sekiedo | Dockerfile et `.dockerignore` (#6), GitHub Actions (#10) | — | Modèles GitHub (#3), Documentation (#9) |
 | @nsemkoub-blip | `stats.sh` (#8) | — | `deploy.sh` (#7), tests et validation (#13) |
 | @kobeissiy-cyber | Documentation (#9), tests et validation (#13) | Conflit de fusion Git (#12) | `stats.sh` (#8), commande `deployer` (#11) |
