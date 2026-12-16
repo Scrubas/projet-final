@@ -563,3 +563,127 @@ Page la plus demandée : /
 
 `./scripts/stats.sh site` donne le même résultat que `./scripts/stats.sh`.
 
+## 7. Validation documentaire
+
+| Point | Constat |
+|---|---|
+| Installation du README | Suivie pas à pas sur une VM neuve : elle fonctionne. Il manque seulement la méthode d'installation de Docker (A1). |
+| Commandes de vérification du README | Toutes exécutées : résultats conformes à ceux annoncés. |
+| Message `Tentative 1/10 échouée.` | Observé à chaque déploiement, comme annoncé. Il est précédé d'une ligne `curl: (56) ...` non mentionnée (A2). |
+| Trois captures obligatoires | Présentes et affichées dans le README : `deploy.png`, `curl-scrubas.png`, `stats.png`. Leur format réel est JPEG (A3). |
+| Contributions | Le tableau du README correspond aux PR et aux revues de la section 2.6. Il ne mentionne pas la revue de @sekiedo sur la PR #4 (A4). |
+| Workflow Git | `docs/workflow-git.md` est présent et décrit le circuit réellement suivi. Il n'est pas cité dans le README (A6). |
+| Conflit Git | `docs/conflit-git.md` est présent, avec 8 captures PNG valides. Ses sections 16 à 18 ne sont pas à jour (A7). |
+| Versions annoncées | Le README annonce Ubuntu 24.04 LTS et Docker 29.1.3 : identiques à celles du test. |
+
+## 8. Tableau des tests
+
+| N° | Domaine | Test | Statut |
+|---|---|---|---|
+| G1 | GitHub | Permissions des cinq membres | PASS |
+| G2 | GitHub | Ruleset actif sur `main` | PASS |
+| G3 | GitHub | Une approbation obligatoire | PASS |
+| G4 | GitHub | Check `build` obligatoire | PASS |
+| G5 | GitHub | Push direct et force push interdits (lecture des règles) | PASS |
+| G6 | GitHub | Squash and merge seul autorisé | PASS (preuve indirecte, section 2.3) |
+| G7 | GitHub | Suppression automatique des branches | PASS (preuve indirecte, section 2.3) |
+| G8 | GitHub | Fermeture automatique des issues | PASS |
+| G9 | GitHub | Nommage des branches | PASS |
+| G10 | GitHub | Nommage des commits | PASS avec réserve (A5) |
+| G11 | GitHub | Chaque membre a créé et relu une PR | PASS |
+| G12 | GitHub | Preuves du conflit Git résolu | PASS |
+| G13 | GitHub | Tentative réelle de push direct sur `main` | NOT RUN (interdit par les consignes) |
+| L1 | Linux | Prérequis sur serveur neuf | PASS |
+| L2 | Linux | Clonage dans `~/serveur/projet-final` | PASS |
+| L3 | Linux | Configuration de `scrubas.test` sans doublon | PASS |
+| L4 | Linux | Droits d'exécution des scripts | PASS |
+| L5 | Linux | `curl` sur le port 8081 : code 200 | PASS |
+| L6 | Linux | Réinstallation complète selon le README | PASS (même VM) |
+| D1 | Docker | Construction de l'image `projet-final` | PASS |
+| D2 | Docker | Conformité du Dockerfile | PASS |
+| D3 | Docker | Conformité du `.dockerignore` | PASS |
+| D4 | Docker | Conteneur `site` démarré | PASS |
+| D5 | Docker | Publication du port 8081 | PASS |
+| D6 | Docker | Accessibilité du site (HTML, CSS, logo, 404) | PASS |
+| S1 | Scripts | Premier déploiement | PASS |
+| S2 | Scripts | Redéploiement et remplacement du conteneur | PASS |
+| S3 | Scripts | `deploy.sh` lancé depuis un autre dossier | PASS |
+| S4 | Scripts | `stats.sh` : fonctionnement | PASS |
+| S5 | Scripts | Quatre indicateurs comparés aux journaux | PASS |
+| S6 | Scripts | Erreurs de `stats.sh` | PASS |
+| S7 | Scripts | Erreurs de `deploy.sh` (messages) | PASS |
+| S8 | Scripts | Code de retour 1 des erreurs Git de `deploy.sh` | NOT RUN (mesure directe manquante, section 5.6) |
+| S9 | Scripts | Permissions, `bash -n`, fins de ligne LF | PASS |
+| S10 | Scripts | Commentaires | PASS |
+| B1 | Bonus | Workflow GitHub Actions et check obligatoire | PASS |
+| B2 | Bonus | Installation et usage de `deployer` | PASS |
+| B3 | Bonus | Argument facultatif de `stats.sh` | PASS |
+| R1 | Documentation | README conforme aux résultats réels | PASS avec réserves (A1, A2, A6) |
+| R2 | Documentation | Trois captures obligatoires présentes | PASS avec réserve (A3) |
+| R3 | Documentation | Contributions exactes | PASS avec réserve (A4) |
+| R4 | Documentation | Workflow Git documenté | PASS |
+| R5 | Documentation | Conflit Git documenté | PASS avec réserve (A7) |
+
+Bilan : 43 tests, dont 41 PASS (5 avec réserve), 0 FAIL, 0 BLOCKED et 2 NOT RUN.
+
+## 9. Anomalies constatées
+
+Aucune anomalie ne bloque le fonctionnement.
+Toutes sont documentaires et de gravité **mineure**.
+
+| N° | Anomalie | Gravité | Fichier | Proposition |
+|---|---|---|---|---|
+| A1 | Le README liste Docker parmi les prérequis, mais n'explique pas comment l'installer. Sur la VM neuve, Docker était absent : il a fallu l'installer avec `apt-get install docker.io`. | Mineure | `README.md` | Ajouter la commande d'installation de Docker pour Ubuntu. |
+| A2 | Chaque déploiement affiche `curl: (56) Recv failure: Connection reset by peer` avant `Tentative 1/10 échouée.`. Le README ne mentionne que la seconde ligne. | Mineure | `README.md` | Indiquer que cette ligne `curl` peut apparaître et qu'elle est normale. |
+| A3 | Les captures `deploy.png`, `curl-scrubas.png` et `stats.png` sont en réalité des fichiers JPEG (signature `FF D8 FF E0`) avec l'extension `.png`. Elles s'affichent correctement sur GitHub. | Mineure | `docs/screenshots/` | Les réenregistrer en PNG ou les renommer en `.jpg`. |
+| A4 | Le tableau des contributions ne mentionne pas @sekiedo comme relecteur des modèles GitHub (#3, PR #4), alors qu'il a demandé des corrections puis approuvé cette PR. | Mineure | `README.md` | Ajouter « Modèles GitHub (#3) » dans la colonne Relecteur de @sekiedo. |
+| A5 | Deux commits de la PR #23, `Add files via upload` et `Update README.md`, ne suivent pas la convention `type: description`. L'historique de `main` n'est pas touché : le Squash les a remplacés par un commit conforme. | Mineure | Historique de la PR #23 | Aucune correction possible sans réécrire l'historique. À citer comme limite. |
+| A6 | L'arborescence du README ne contient ni `docs/workflow-git.md` ni `docs/conflit-git.md`, et le README ne renvoie pas vers ces documents. | Mineure | `README.md` | Ajouter ces deux fichiers dans l'arborescence et un lien vers chacun. |
+| A7 | Les sections 16 à 18 de `docs/conflit-git.md` indiquent encore « restent à collecter » pour les captures 09 et 10, et « En attente » pour le check `build`, l'approbation et la fusion. Ces étapes sont terminées. | Mineure | `docs/conflit-git.md` | Mettre à jour ces sections, en accord avec @hugofds78. |
+
+Ces anomalies concernent des fichiers qui sortent du périmètre de l'issue #13.
+Elles sont signalées à @hugofds78 et n'ont pas été corrigées dans cette Pull Request.
+
+## 10. Preuves
+
+| Preuve | Emplacement |
+|---|---|
+| Ruleset « Protect main » | Page `Rules` du dépôt, ruleset 28732734 |
+| Membres et rôles | Pages `People` et `Teams` de l'organisation Scrubas |
+| PR, revues et commits | Onglet Pull requests (#4, #15 à #24) |
+| Bilan du conflit Git | [Commentaire final de l'issue #12](https://github.com/Scrubas/projet-final/issues/12#issuecomment-7764006035) |
+| Résultats Linux, Docker et scripts | Extraits du journal reproduits dans les sections 3 à 6 |
+| Captures de fonctionnement | `docs/screenshots/deploy.png`, `curl-scrubas.png`, `stats.png` |
+
+Aucune nouvelle capture n'a été ajoutée au dépôt.
+Les sorties de terminal citées dans ce rapport sont copiées
+depuis le journal d'exécution réel, sans modification
+autre que des coupures signalées par `...`.
+
+## 11. Conclusion
+
+Le projet Scrubas est **conforme** aux exigences du projet final.
+
+- **GitHub** : `main` est protégée par un Ruleset actif. Il impose
+  une Pull Request, une approbation, des conversations résolues,
+  le check `build` et un historique linéaire. Les cinq membres
+  ont contribué, relu et corrigé des Pull Requests.
+- **Linux** : le projet s'installe sur une Ubuntu 24.04 neuve
+  en suivant le README. Le domaine `scrubas.test` répond
+  avec le code 200 sur le port 8081.
+- **Docker** : l'image se construit, le conteneur `site` publie
+  le port 8081 et ne contient que les fichiers du site.
+- **Scripts** : le déploiement, le redéploiement, les statistiques
+  et la gestion des erreurs fonctionnent. Les quatre indicateurs
+  correspondent aux journaux.
+- **Bonus** : GitHub Actions, la commande `deployer`
+  et l'argument de `stats.sh` sont opérationnels.
+
+Les sept anomalies relevées sont mineures et documentaires.
+Aucune ne remet en cause le fonctionnement du projet.
+Leur correction est proposée à @hugofds78.
+
+Deux points n'ont pas été testés directement :
+
+- un push direct sur `main`, interdit par les consignes ;
+- le code de retour des refus Git de `deploy.sh`.
