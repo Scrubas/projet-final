@@ -197,3 +197,369 @@ Les preuves finales sont publiées dans le
 Les 8 captures du dépôt ont été vérifiées :
 ce sont bien des fichiers PNG valides.
 
+## 3. Validation Linux
+
+L'installation a été réalisée sur la VM neuve en suivant uniquement le README.
+
+### 3.1 Prérequis
+
+| Commande | Résultat |
+|---|---|
+| `git --version` | `git version 2.43.0` |
+| `curl --version` | `curl 8.5.0` |
+| `docker --version` (avant installation) | `docker: command not found` (code 127) |
+| `docker --version` (après installation) | `Docker version 29.1.3` |
+| `docker info` (avant ajout au groupe) | `permission denied while trying to connect to the docker API` (code 1) |
+| `sudo usermod -aG docker "$USER"` | Réussi |
+| `docker info` (nouvelle session) | `Serveur Docker 29.1.3, Ubuntu 24.04.5 LTS` |
+
+Le README ne précise pas comment installer Docker.
+Le paquet Ubuntu `docker.io` a été utilisé :
+
+```bash
+sudo apt-get update
+sudo apt-get install -y docker.io
+```
+
+La procédure du groupe `docker` décrite dans le README
+fonctionne exactement comme indiqué.
+
+### 3.2 Clonage du dépôt
+
+```bash
+mkdir -p ~/serveur
+git clone https://github.com/Scrubas/projet-final.git ~/serveur/projet-final
+cd ~/serveur/projet-final
+git branch --show-current
+git status
+```
+
+Résultats :
+
+- clone créé dans `/home/ubuntu/serveur/projet-final` ;
+- branche active : `main` ;
+- `git status` affiche `nothing to commit, working tree clean`.
+
+### 3.3 Configuration de scrubas.test
+
+La commande du README a été lancée **deux fois** :
+
+```bash
+grep -q "scrubas.test" /etc/hosts || echo "127.0.0.1 scrubas.test" | sudo tee -a /etc/hosts
+```
+
+| Vérification | Résultat |
+|---|---|
+| Premier lancement | Ligne `127.0.0.1 scrubas.test` ajoutée |
+| Second lancement | Rien ajouté |
+| `grep -c "scrubas.test" /etc/hosts` | `1` : aucun doublon |
+| `getent hosts scrubas.test` | `127.0.0.1       scrubas.test` |
+
+### 3.4 Droits des scripts
+
+```text
+$ git ls-files -s scripts/
+100755 ... scripts/deploy.sh
+100755 ... scripts/deployer
+100755 ... scripts/install-deployer.sh
+100755 ... scripts/stats.sh
+```
+
+Après le clonage, `ls -l scripts/` affiche `-rwxrwxr-x`
+pour les quatre scripts. Aucun `chmod` n'a été nécessaire.
+
+### 3.5 Réponse HTTP sur le port 8081
+
+```text
+$ curl -s -o /dev/null -w "%{http_code}\n" http://scrubas.test:8081
+200
+```
+
+| Ressource | Code HTTP |
+|---|---|
+| `/` | 200 |
+| `/style.css` | 200 |
+| `/assets/logo.svg` | 200 |
+| `/page-inexistante` | 404 |
+
+`curl http://scrubas.test:8081` affiche bien le code HTML de la page
+d'accueil, avec le titre `<title>Scrubas — Projet final</title>`.
+
+### 3.6 Reproductibilité
+
+Dans la même VM, tout a été supprimé :
+
+- le conteneur `site` ;
+- l'image `projet-final` ;
+- la commande `deployer` ;
+- la ligne `scrubas.test` de `/etc/hosts` ;
+- le dossier `~/serveur`.
+
+Les étapes du README ont ensuite été refaites dans l'ordre :
+clonage, `scrubas.test`, puis `./scripts/deploy.sh`.
+
+| Vérification | Résultat |
+|---|---|
+| SHA du nouveau clone | `2df2fe6704c996893087894db4e1122abe858080` |
+| `./scripts/deploy.sh` | `Déploiement réussi` |
+| `curl` sur `http://scrubas.test:8081` | `200` |
+| `./scripts/stats.sh` | `Requêtes : 2`, `Erreurs 404 : 0`, `IP la plus active : 172.17.0.1`, `Page la plus demandée : /` |
+
+Limite : cette réinstallation a eu lieu dans la même VM, où
+Docker et l'image `php:8.4-apache` étaient déjà présents.
+L'installation sur une machine totalement neuve a été faite une seule fois,
+lors du premier passage (sections 3.1 à 3.5).
+
+## 4. Validation Docker
+
+### 4.1 Construction de l'image projet-final
+
+```text
+$ docker build -t projet-final .
+...
+Step 3/4 : COPY site/ /var/www/html/
+Step 4/4 : EXPOSE 80
+Successfully built b095d30010a2
+Successfully tagged projet-final:latest
+```
+
+- `apache2ctl configtest` affiche `Syntax OK` pendant la construction.
+- `docker image ls projet-final` liste `projet-final:latest`.
+- `docker image inspect` affiche le port exposé `{"80/tcp":{}}`.
+
+### 4.2 Conformité du Dockerfile
+
+| Exigence du README | Constat |
+|---|---|
+| Image de base `php:8.4-apache` | `FROM php:8.4-apache` |
+| Nom de serveur Apache (AH00558) | `/etc/apache2/conf-enabled/servername.conf` contient `ServerName localhost` |
+| Vérification de la configuration Apache | `apache2ctl configtest` : `Syntax OK` |
+| Copie de `site/` dans `/var/www/html/` | Oui |
+| Exposition du port 80 | `EXPOSE 80` |
+
+### 4.3 Conformité du .dockerignore
+
+Contenu de `/var/www/html` dans l'image :
+
+```text
+assets/logo.svg
+index.html
+style.css
+```
+
+Aucun des fichiers exclus n'est présent dans l'image :
+`README.md`, `Dockerfile`, `scripts`, `docs` et `.git`.
+Le contexte de construction envoyé par `deploy.sh` ne pèse que 20,99 kB.
+
+### 4.4 Conteneur site et publication du port 8081
+
+```text
+$ docker ps --filter name=site
+CONTAINER ID   IMAGE          ...   STATUS         PORTS                                     NAMES
+525cb85cbf07   projet-final   ...   Up 2 seconds   0.0.0.0:8081->80/tcp, [::]:8081->80/tcp   site
+
+$ docker port site
+80/tcp -> 0.0.0.0:8081
+80/tcp -> [::]:8081
+```
+
+Le site répond avec le code 200 (voir section 3.5).
+
+Le build Docker réussi n'a pas été considéré comme une preuve suffisante.
+Le fonctionnement a été vérifié par des requêtes HTTP réelles.
+
+## 5. Validation des scripts
+
+### 5.1 Qualité des scripts
+
+| Script | Lignes | Lignes de commentaires | Fins de ligne | `bash -n` |
+|---|---|---|---|---|
+| `deploy.sh` | 140 | 37 | LF (0 caractère CR) | OK |
+| `deployer` | 27 | 7 | LF (0 caractère CR) | OK |
+| `install-deployer.sh` | 101 | 24 | LF (0 caractère CR) | OK |
+| `stats.sh` | 83 | 22 | LF (0 caractère CR) | OK |
+
+`file` identifie les quatre fichiers comme
+`Bourne-Again shell script, Unicode text, UTF-8 text executable`.
+
+ShellCheck 0.9.0 ne signale aucune erreur et aucun avertissement.
+Il affiche seulement 3 remarques d'information SC2016 dans `install-deployer.sh`
+(lignes 80, 87 et 98). Ces apostrophes simples sont volontaires :
+le script doit afficher le texte `$HOME/.local/bin` sans le remplacer.
+
+### 5.2 Premier déploiement
+
+Conditions : aucun conteneur `site`, image construite juste avant.
+
+```text
+$ ./scripts/deploy.sh
+Mise à jour du dépôt Git...
+Already up to date.
+Construction de l'image Docker...
+Successfully tagged projet-final:latest
+Démarrage du nouveau conteneur...
+525cb85cbf07...
+Vérification du fonctionnement du site...
+curl: (56) Recv failure: Connection reset by peer
+Tentative 1/10 échouée.
+Déploiement réussi
+```
+
+- Code de retour : `0`.
+- Durée : 2,7 s.
+
+La première tentative échoue parce qu'Apache démarre encore.
+Le README décrit ce comportement.
+
+### 5.3 Redéploiement et remplacement du conteneur
+
+```text
+$ ./scripts/deploy.sh
+...
+Suppression de l'ancien conteneur...
+site
+Démarrage du nouveau conteneur...
+ebc21b2ef76b...
+Déploiement réussi
+```
+
+| Vérification | Résultat |
+|---|---|
+| Code de retour | 0 |
+| Identifiant du conteneur avant | `525cb85cbf07...` |
+| Identifiant du conteneur après | `ebc21b2ef76b...`, donc un conteneur différent |
+| Nombre de conteneurs `site` | 1 (`site Up 2 seconds 0.0.0.0:8081->80/tcp`) |
+| HTTP après redéploiement | 200 |
+
+Lancé depuis `/tmp` avec son chemin complet, `deploy.sh` se place bien
+à la racine du dépôt et affiche `Déploiement réussi`.
+
+### 5.4 Fonctionnement de stats.sh
+
+Trafic envoyé sur le premier conteneur :
+
+- la vérification de `deploy.sh` ;
+- 3 requêtes vers `/` ;
+- 1 requête vers `/style.css` ;
+- 1 requête vers `/assets/logo.svg` ;
+- 1 requête vers `/page-inexistante`.
+
+Extrait de `docker logs site` :
+
+```text
+172.17.0.1 - - [16/Dec/2026:08:52:40 +0000] "GET / HTTP/1.1" 200 7472 "-" "curl/8.5.0"
+172.17.0.1 - - [16/Dec/2026:08:52:40 +0000] "GET /style.css HTTP/1.1" 200 6622 "-" "curl/8.5.0"
+172.17.0.1 - - [16/Dec/2026:08:52:40 +0000] "GET /assets/logo.svg HTTP/1.1" 200 672 "-" "curl/8.5.0"
+172.17.0.1 - - [16/Dec/2026:08:52:40 +0000] "GET /page-inexistante HTTP/1.1" 404 477 "-" "curl/8.5.0"
+```
+
+```text
+$ ./scripts/stats.sh
+Requêtes : 7
+Erreurs 404 : 1
+IP la plus active : 172.17.0.1
+Page la plus demandée : /
+```
+
+### 5.5 Vérification des quatre indicateurs
+
+Les quatre valeurs ont été comparées aux journaux du conteneur.
+
+| Indicateur | Valeur attendue d'après les journaux | Valeur affichée | Statut |
+|---|---|---|---|
+| Requêtes | 7 lignes de requêtes HTTP | 7 | Correct |
+| Erreurs 404 | 1 (`/page-inexistante`) | 1 | Correct |
+| IP la plus active | `172.17.0.1` (seule IP, passerelle Docker) | 172.17.0.1 | Correct |
+| Page la plus demandée | `/` (4 requêtes) | / | Correct |
+
+Après le redéploiement, les journaux repartent de zéro.
+Le nouveau conteneur a ensuite reçu :
+
+- la vérification de `deploy.sh` ;
+- 1 contrôle `curl` ;
+- 4 requêtes vers `/` ;
+- 1 requête vers `/page-inexistante`.
+
+`stats.sh` affiche `Requêtes : 7`, `Erreurs 404 : 1`, `IP la plus active : 172.17.0.1`
+et `Page la plus demandée : /`. C'est cohérent avec ce trafic.
+
+Le scénario du README compte 6 requêtes, car il ne contient pas
+le contrôle `curl` supplémentaire. Ce n'est donc pas une anomalie.
+
+### 5.6 Gestion des erreurs
+
+| Cas testé | Message affiché | Code |
+|---|---|---|
+| `stats.sh` sans conteneur `site` | `Erreur : Le conteneur 'site' n'existe pas.` | 1 |
+| `stats.sh site autre` (2 arguments) | `Erreur : Utilisation : ./scripts/stats.sh [nom_du_conteneur]` | 1 |
+| `stats.sh conteneur-inexistant` | `Erreur : Le conteneur 'conteneur-inexistant' n'existe pas.` | 1 |
+| `stats.sh` avec Docker inaccessible | `Erreur : Docker n'est pas accessible.` | 1 |
+| `deploy.sh` avec Docker inaccessible | `Erreur : Docker n'est pas accessible.` | 1 |
+| `deploy.sh` depuis la branche `test/validation-13` | `Erreur : Le déploiement doit être effectué depuis la branche main.` | voir note |
+| `deploy.sh` avec `site/index.html` modifié | `Erreur : Le dépôt contient des modifications locales.` | voir note |
+| `deploy.sh` avec un fichier non suivi | `Erreur : Le dépôt contient des modifications locales.` | voir note |
+| `deploy.sh` avec un commit local non publié | `Erreur : La branche main contient des commits locaux non publiés.` | voir note |
+
+Pour simuler un Docker inaccessible, la variable `DOCKER_HOST`
+a pointé vers un socket inexistant.
+
+Note : pour les quatre derniers cas, la commande de test enchaînait
+une remise en état après le script (par exemple `git switch main`).
+Le code affiché était donc celui de la remise en état,
+pas celui de `deploy.sh`. Le message `Erreur :` a bien été affiché,
+et chaque message vient de la fonction `erreur()`, qui se termine
+par `exit 1`. Mais le code 1 n'a pas été mesuré directement dans ces cas.
+
+Après tous ces tests :
+
+- le dépôt est revenu propre (`## main...origin/main`) ;
+- le site déjà déployé répondait toujours avec le code 200.
+
+### 5.7 Fins de ligne, syntaxe et permissions
+
+Voir les sections 3.4 et 5.1 : les quatre scripts sont en mode `100755`,
+en fins de ligne LF, et passent `bash -n` sans erreur.
+
+## 6. Validation des bonus
+
+### 6.1 GitHub Actions et check build obligatoire
+
+- Le workflow `.github/workflows/docker.yml` s'exécute sur `pull_request`.
+- Son job `build` lance `docker build -t projet-final .`.
+- Il restreint les permissions du jeton à `contents: read`.
+- Le check `build` est obligatoire dans le Ruleset (section 2.2).
+- Les PR de test #20 (`test/10-echec-docker`) et #22 (`test/10-check-obligatoire`)
+  ont servi à démontrer le blocage d'un build cassé.
+  Elles ont été fermées sans fusion.
+- Le check `build` de la Pull Request de ce rapport est indiqué dans cette PR.
+
+### 6.2 Commande deployer
+
+| Vérification | Résultat |
+|---|---|
+| `./scripts/install-deployer.sh` (1er lancement) | `Installation de deployer réussie.` |
+| `./scripts/install-deployer.sh` (2e lancement) | `La commande deployer est déjà installée.` (pas de doublon) |
+| `ls -l ~/.local/bin/deployer` | Lien vers `/home/ubuntu/serveur/projet-final/scripts/deployer` |
+| `command -v deployer` (shell de connexion) | `/home/ubuntu/.local/bin/deployer` |
+| `cd /tmp && deployer` | `Déploiement réussi`, `Code de retour deployer : 0` |
+
+Dans une session qui n'est pas un shell de connexion,
+l'installateur signale bien que `~/.local/bin` n'est pas dans le PATH.
+Il propose la ligne à ajouter à `~/.bashrc`, comme le décrit `docs/deployer.md`.
+
+### 6.3 Argument facultatif de stats.sh
+
+Un second conteneur de test, `stats-test`, a été lancé sur le port 8082
+avec l'image `projet-final`. Il a reçu 2 requêtes vers `/` et 1 requête
+vers `/absente`. Il a été supprimé après le test.
+
+```text
+$ ./scripts/stats.sh stats-test
+Requêtes : 3
+Erreurs 404 : 1
+IP la plus active : 172.17.0.1
+Page la plus demandée : /
+```
+
+`./scripts/stats.sh site` donne le même résultat que `./scripts/stats.sh`.
+
