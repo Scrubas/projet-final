@@ -158,7 +158,8 @@ Dans l'environnement de démonstration :
 
 ```bash
 atelier=$(mktemp -d "$HOME/scrubas-demo.XXXXXX")
-git clone --branch main --single-branch https://github.com/Scrubas/projet-final.git "$atelier/source"
+git clone --branch main --single-branch https://github.com/Scrubas/projet-final.git "$atelier/installation"
+git clone "$atelier/installation" "$atelier/source"
 git -C "$atelier/source" remote remove origin
 git clone "$atelier/source" "$atelier/serveur"
 ```
@@ -203,7 +204,8 @@ Le script récupère main depuis son origine locale,
 reconstruit l'image, remplace le conteneur site et
 vérifie la réponse HTTP.
 
-Cette démonstration reste à répéter avant la soutenance.
+Cette démonstration a été testée individuellement avec succès
+le 16 décembre 2026. La répétition collective reste à réaliser.
 
 ## 7. Statistiques — 1 minute
 
@@ -286,9 +288,78 @@ La validation définitive dépend de l'issue #13.
 - [ ] Rapport de validation finale disponible.
 - [ ] Répartition des interventions confirmée.
 - [ ] Environnement de soutenance validé.
-- [ ] Répétition chronométrée effectuée.
+- [x] Répétition technique individuelle effectuée.
+- [ ] Répétition collective chronométrée effectuée.
 - [ ] Dépôt du lien sur Boostcamp par chaque membre.
 
 Les résultats complémentaires seront ajoutés après la
 validation de l'issue #13 et la préparation effective
 de la soutenance.
+
+
+## 12. Résultats de la répétition technique
+
+Date : 16 décembre 2026.
+Environnement : Ubuntu WSL2 existant, Docker context default.
+Version officielle testée : 2df2fe6.
+
+Un nouveau clone du dépôt GitHub a été réalisé.
+L'environnement Linux était déjà installé : ce test
+ne constitue pas une installation sur un système neuf.
+
+Trois clones ont été créés dans un atelier isolé :
+
+- installation : clone depuis GitHub ;
+- source : dépôt local sans remote ;
+- serveur : clone dont l'origine est le dépôt source local.
+
+### Résultats observés
+
+| Vérification | Résultat |
+|---|---|
+| Clonage depuis GitHub | PASS |
+| Résolution de scrubas.test | PASS, 127.0.0.1 |
+| Premier déploiement | PASS, 4,243 secondes |
+| Réponse HTTP initiale | PASS, HTTP 200 |
+| Modification locale du titre | PASS |
+| Commit de démonstration | 96eb1b6 |
+| Récupération du nouveau commit | PASS |
+| Redéploiement | PASS, 8,421 secondes |
+| Remplacement du conteneur | PASS |
+| Affichage du nouveau titre | PASS |
+| Quatre requêtes vers l'accueil | HTTP 200 |
+| Requête vers une page inexistante | HTTP 404 |
+| Statistiques | PASS |
+| Restauration du conteneur initial | PASS |
+
+Les deux déploiements ont réussi après une première
+tentative HTTP échouée pendant le démarrage d'Apache.
+
+### Statistiques observées
+
+```text
+Requêtes : 7
+Erreurs 404 : 1
+IP la plus active : 172.17.0.1
+Page la plus demandée : /
+```
+
+### Préservation de l'environnement
+
+L'ancien conteneur site a été temporairement renommé.
+Après les tests, le conteneur de démonstration a été supprimé
+et le conteneur original a retrouvé son nom et son état arrêté.
+
+Les autres conteneurs n'ont pas été modifiés.
+Les journaux de démonstration ont été sauvegardés localement.
+
+Aucune modification du site ni aucun commit de démonstration
+n'ont été publiés sur le dépôt GitHub officiel.
+
+### Limites
+
+- Répétition collective chronométrée : non réalisée.
+- Installation sur un système Linux entièrement neuf :
+  non réalisée pendant cette répétition.
+- Rapport de validation finale de l'issue #13 : en attente.
+- Répartition des interventions : à confirmer avec l'équipe.
