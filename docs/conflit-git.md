@@ -300,16 +300,15 @@ La publication a réussi sans force push :
 GitHub a ensuite indiqué que la PR #24 ne présentait
 plus de conflit de fusion.
 
-Une nouvelle revue indépendante est nécessaire après
-la publication du dernier commit documentaire.
+Après la publication du dernier commit documentaire `b0916aa`,
+les vérifications finales ont été effectuées :
 
-Avant la fusion définitive, il reste à vérifier :
+- check build réussi ;
+- cinq conversations de revue résolues ;
+- approbation indépendante de MeteoreStars.
 
-- le succès du check build sur la version finale ;
-- la résolution des conversations ;
-- l'approbation finale de MeteoreStars.
-
-La fusion définitive sera réalisée avec Squash and merge.
+La PR #24 a ensuite été fusionnée par hugofds78
+avec Squash and merge, dans le commit `2df2fe6`.
 
 ## 15. Contraintes
 
@@ -327,8 +326,8 @@ en fusionnant main dans la branche B.
 
 ## 16. Preuves à conserver
 
-Les huit captures suivantes proviennent des manipulations
-réelles et sont intégrées à la documentation.
+Les dix captures suivantes proviennent des manipulations
+réelles effectuées pendant le projet.
 
 | Preuve | Capture | Contenu |
 |---|---|---|
@@ -340,26 +339,21 @@ réelles et sont intégrées à la documentation.
 | 06 | [Conflit terminal](screenshots/conflit-06-conflit-terminal.png) | Conflit réel dans README.md |
 | 07 | [Marqueurs](screenshots/conflit-07-marqueurs.png) | Versions concurrentes |
 | 08 | [Résolution](screenshots/conflit-08-resolution.png) | Commit de fusion, parents et vérifications |
+| 09 | [PR B résolue](screenshots/conflit-09-pr-b-resolue.png) | Conflit résolu et build réussi |
+| 10 | [Approbation et fusion](screenshots/conflit-10-approbation.png) | Approbation et fusion définitive |
 
-Les huit fichiers ont été vérifiés avec la commande
-file : ils sont bien au format PNG.
+Les dix fichiers sont au format PNG.
 
-Deux preuves supplémentaires restent à collecter :
+Les captures 09 et 10 ont été conservées dans
+un commentaire de l'issue #12 et ajoutées au dossier
+de soutenance dans le cadre de l'issue #14.
 
-| Preuve | Nom prévu | Contenu |
-|---|---|---|
-| 09 | conflit-09-pr-b-resolue.png | PR finale sans conflit et build réussi |
-| 10 | conflit-10-approbation.png | Approbation et fusion définitive |
-
-Les preuves 09 et 10 seront conservées dans un commentaire
-de l'issue #12 et dans le dossier de soutenance #14,
-sans créer de nouveau commit susceptible d'invalider
-l'approbation finale.
+Cette organisation a permis de préserver l'approbation
+de la PR #24 avant sa fusion.
 
 ## 17. Résultats de la démonstration
 
-Statut : conflit résolu et commit de résolution publié.
-Validation finale de la PR #24 encore en attente.
+Statut : conflit résolu, vérifié, approuvé et fusionné.
 
 | Élément | Résultat |
 |---|---|
@@ -373,16 +367,24 @@ Validation finale de la PR #24 encore en attente.
 | Deux parents du commit | Vérifiés |
 | Intégration de origin/main | Vérifiée |
 | Marqueurs restants | Aucun |
-| Contenu du README préservé | Oui, seul le titre diffère |
-| Publication du commit de résolution | Réussie |
-| Captures 01 à 08 | Collectées et vérifiées |
-| Check build final | En attente |
-| Approbation finale | En attente |
-| Commit de fusion de B | En attente |
+| Contenu du README préservé | Oui, seul le titre différait après résolution |
+| Publication du commit de résolution | Réussie sans force push |
+| Captures 01 à 10 | Collectées |
+| Dernier commit examiné | `b0916aa85892b062cbb2b28cc13cdb16ddd9eeb3` |
+| Check build final | PASS |
+| Conversations de revue | 5 sur 5 résolues |
+| Approbation finale | MeteoreStars, APPROVED |
+| Commit de fusion de B | `2df2fe6704c996893087894db4e1122abe858080` |
+| Issue #12 | Fermée |
 
-Les résultats finaux seront consignés après leur
-observation dans l'issue #12 et le dossier de
-soutenance #14.
+Références :
+
+- [Pull Request #23](https://github.com/Scrubas/projet-final/pull/23)
+- [Pull Request #24](https://github.com/Scrubas/projet-final/pull/24)
+- [Check build final](https://github.com/Scrubas/projet-final/actions/runs/49750630752)
+- [Revue finale de MeteoreStars](https://github.com/Scrubas/projet-final/pull/24#pullrequestreview-6367166730)
+- [Issue #12](https://github.com/Scrubas/projet-final/issues/12)
+- [Rapport de validation finale](validation.md)
 
 Aucun résultat non exécuté n'est présenté comme validé.
 
@@ -395,12 +397,13 @@ puis de le résoudre manuellement sous Linux.
 L'intégralité de la documentation issue de la PR #23
 a été conservée, ainsi que le titre choisi dans la PR #24.
 
-Le commit de fusion comporte deux parents et a été
+Le commit de résolution comporte deux parents et a été
 publié sans push direct sur main, sans rebase et
 sans force push.
 
-La dernière revue indépendante, le check build final
-et la fusion définitive de la PR #24 restent à valider.
+La revue indépendante finale, le check build et la fusion
+de la PR #24 ont été effectués avec succès.
 
-Le bilan final sera consigné dans l'issue #12 et
-dans le dossier de soutenance #14.
+La fusion définitive a été réalisée le 16 décembre 2026
+avec Squash and merge. L'issue #12 est fermée et les
+dix captures permettent de retracer la démonstration.
