@@ -1,4 +1,4 @@
-# Scrubas - Documentation du projet final
+# Scrubas - Projet final : site web, Docker et déploiement
 
 ## Présentation
 
