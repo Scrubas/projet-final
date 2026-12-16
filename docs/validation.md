@@ -23,8 +23,9 @@ n'a été tenté pour vérifier les règles GitHub.
 | SHA réellement testé | `2df2fe6704c996893087894db4e1122abe858080` |
 | Dernier commit | `docs: résout et documente le conflit Git (#24)` |
 
-Le SHA a été vérifié deux fois dans le clone du serveur de test
-avec `git log -1` : après le premier clonage et après la réinstallation.
+Le SHA a été vérifié avec `git log -1` dans le clone du serveur de test,
+après le premier clonage et après la réinstallation. Il a aussi été
+vérifié avec `git rev-parse HEAD` dans le clone isolé du test S8.
 
 ### Serveur Linux de test
 
@@ -495,25 +496,69 @@ le contrôle `curl` supplémentaire. Ce n'est donc pas une anomalie.
 | `stats.sh conteneur-inexistant` | `Erreur : Le conteneur 'conteneur-inexistant' n'existe pas.` | 1 |
 | `stats.sh` avec Docker inaccessible | `Erreur : Docker n'est pas accessible.` | 1 |
 | `deploy.sh` avec Docker inaccessible | `Erreur : Docker n'est pas accessible.` | 1 |
-| `deploy.sh` depuis la branche `test/validation-13` | `Erreur : Le déploiement doit être effectué depuis la branche main.` | voir note |
-| `deploy.sh` avec `site/index.html` modifié | `Erreur : Le dépôt contient des modifications locales.` | voir note |
-| `deploy.sh` avec un fichier non suivi | `Erreur : Le dépôt contient des modifications locales.` | voir note |
-| `deploy.sh` avec un commit local non publié | `Erreur : La branche main contient des commits locaux non publiés.` | voir note |
+| `deploy.sh` depuis la branche `test/s8-branche` | `Erreur : Le déploiement doit être effectué depuis la branche main.` | 1 |
+| `deploy.sh` avec `site/index.html` modifié | `Erreur : Le dépôt contient des modifications locales.` | 1 |
+| `deploy.sh` avec un fichier non suivi | `Erreur : Le dépôt contient des modifications locales.` | 1 |
+| `deploy.sh` avec un commit local non publié | `Erreur : La branche main contient des commits locaux non publiés.` | 1 |
 
 Pour simuler un Docker inaccessible, la variable `DOCKER_HOST`
 a pointé vers un socket inexistant.
 
-Note : pour les quatre derniers cas, la commande de test enchaînait
-une remise en état après le script (par exemple `git switch main`).
-Le code affiché était donc celui de la remise en état,
-pas celui de `deploy.sh`. Le message `Erreur :` a bien été affiché,
-et chaque message vient de la fonction `erreur()`, qui se termine
-par `exit 1`. Mais le code 1 n'a pas été mesuré directement dans ces cas.
+Les codes des quatre refus Git viennent de la mesure directe
+décrite ci-dessous (test S8).
 
 Après tous ces tests :
 
 - le dépôt est revenu propre (`## main...origin/main`) ;
 - le site déjà déployé répondait toujours avec le code 200.
+
+#### Mesure directe des codes de retour des refus Git (test S8)
+
+Lors du premier passage, la commande de test enchaînait une remise
+en état juste après `deploy.sh` (par exemple `git switch main`).
+Le code affiché était celui de la remise en état : le code de retour
+des quatre refus Git n'avait donc pas été mesuré.
+
+Après la revue de @nsemkoub-blip, ces quatre cas ont été mesurés
+de nouveau le 16 décembre 2026, entre 09:07:44 et 09:07:47 UTC.
+
+Conditions du test :
+
+- même VM `scrubas-validation-13` ;
+- clone de test isolé : `/home/ubuntu/test-s8/projet-final` ;
+- SHA testé : `2df2fe6704c996893087894db4e1122abe858080` ;
+- état initial : branche `main`, dépôt propre (`## main...origin/main`).
+
+Le code de retour est capturé immédiatement après le script,
+avant toute remise en état du dépôt :
+
+```bash
+if ./scripts/deploy.sh; then
+    rc=0
+else
+    rc=$?
+fi
+printf 'Code de retour : %s\n' "$rc"
+```
+
+| Cas | Préparation | Message affiché | Code mesuré |
+|---|---|---|---|
+| 1 | `git switch -c test/s8-branche` | `Erreur : Le déploiement doit être effectué depuis la branche main.` | 1 |
+| 2 | Ligne ajoutée dans `site/index.html` (`M site/index.html`) | `Erreur : Le dépôt contient des modifications locales.` | 1 |
+| 3 | Fichier `fichier-non-suivi-s8.txt` créé (`?? fichier-non-suivi-s8.txt`) | `Erreur : Le dépôt contient des modifications locales.` | 1 |
+| 4 | Commit vide local (`git rev-list --count origin/main..HEAD` = 1) | `Erreur : La branche main contient des commits locaux non publiés.` | 1 |
+
+Dans le cas 4, le script exécute d'abord `git pull --ff-only origin main`
+(`Already up to date.`), puis refuse le déploiement.
+
+Le conteneur `site` existant n'a pas été remplacé pendant ces refus :
+
+| Vérification | Résultat |
+|---|---|
+| Identifiant de `site` avant les refus | `d64d1db239c6a0fa81f1b1963753c740a18beac178bc1986a62cd0de05f06ba1`, démarré à `2026-12-16T08:52:57Z` |
+| Identifiant de `site` après chacun des quatre cas | Identique, toujours `running`, même heure de démarrage |
+| État final du clone de test | `## main...origin/main`, HEAD `2df2fe6` |
+| `curl` sur `http://scrubas.test:8081` | `200` |
 
 ### 5.7 Fins de ligne, syntaxe et permissions
 
@@ -612,7 +657,7 @@ Page la plus demandée : /
 | S5 | Scripts | Quatre indicateurs comparés aux journaux | PASS |
 | S6 | Scripts | Erreurs de `stats.sh` | PASS |
 | S7 | Scripts | Erreurs de `deploy.sh` (messages) | PASS |
-| S8 | Scripts | Code de retour 1 des erreurs Git de `deploy.sh` | NOT RUN (mesure directe manquante, section 5.6) |
+| S8 | Scripts | Code de retour 1 des erreurs Git de `deploy.sh` | PASS (mesure directe, section 5.6) |
 | S9 | Scripts | Permissions, `bash -n`, fins de ligne LF | PASS |
 | S10 | Scripts | Commentaires | PASS |
 | B1 | Bonus | Workflow GitHub Actions et check obligatoire | PASS |
@@ -624,7 +669,7 @@ Page la plus demandée : /
 | R4 | Documentation | Workflow Git documenté | PASS |
 | R5 | Documentation | Conflit Git documenté | PASS avec réserve (A7) |
 
-Bilan : 43 tests, dont 41 PASS (5 avec réserve), 0 FAIL, 0 BLOCKED et 2 NOT RUN.
+Bilan : 43 tests, dont 42 PASS (5 avec réserve), 0 FAIL, 0 BLOCKED et 1 NOT RUN.
 
 ## 9. Anomalies constatées
 
@@ -675,7 +720,8 @@ Le projet Scrubas est **conforme** aux exigences du projet final.
   le port 8081 et ne contient que les fichiers du site.
 - **Scripts** : le déploiement, le redéploiement, les statistiques
   et la gestion des erreurs fonctionnent. Les quatre indicateurs
-  correspondent aux journaux.
+  correspondent aux journaux. Les quatre refus Git de `deploy.sh`
+  retournent le code 1 sans remplacer le conteneur en place.
 - **Bonus** : GitHub Actions, la commande `deployer`
   et l'argument de `stats.sh` sont opérationnels.
 
@@ -683,7 +729,5 @@ Les sept anomalies relevées sont mineures et documentaires.
 Aucune ne remet en cause le fonctionnement du projet.
 Leur correction est proposée à @hugofds78.
 
-Deux points n'ont pas été testés directement :
-
-- un push direct sur `main`, interdit par les consignes ;
-- le code de retour des refus Git de `deploy.sh`.
+Un seul point n'a pas été testé directement : un push direct
+sur `main`, interdit par les consignes (test G13, NOT RUN).
