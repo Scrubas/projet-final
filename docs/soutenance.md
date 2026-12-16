@@ -7,20 +7,21 @@
 - Responsable : hugofds78
 - Relecteur : MeteoreStars
 - Durée : 10 minutes
-- État : préparation en cours
+- État : validation technique terminée, préparation collective en cours
 
 L'objectif est de démontrer la maîtrise de GitHub, Linux,
 Bash et Docker par les cinq membres de l'équipe.
 
 ## 2. Déroulement de la soutenance
 
-Répartition proposée, à confirmer avec l'équipe.
+Répartition confirmée par les cinq membres.
+La répétition collective chronométrée reste à organiser.
 
 | Temps | Intervention | Membre |
 |---|---|---|
 | 00:00 - 01:00 | Workflow GitHub et résolution du conflit | hugofds78 |
-| 01:00 - 02:00 | Dockerfile et intégration continue | sekiedo |
-| 02:00 - 04:00 | Installation et documentation | kobeissiy-cyber |
+| 01:00 - 02:00 | Dockerfile, intégration continue et protections de main | sekiedo |
+| 02:00 - 04:00 | Installation, documentation et validation | kobeissiy-cyber |
 | 04:00 - 05:00 | Site web et modification en direct | MeteoreStars |
 | 05:00 - 06:00 | Redéploiement du site | hugofds78 |
 | 06:00 - 07:00 | Statistiques de fréquentation | nsemkoub-blip |
@@ -50,9 +51,9 @@ docker info
 docker ps -a
 ```
 
-## 4. Démonstration GitHub — 2 minutes
+## 4. GitHub, Docker et intégration continue — 2 minutes
 
-### Workflow Git — hugofds78
+### Workflow Git — hugofds78 (1 minute)
 
 Présenter :
 
@@ -60,7 +61,7 @@ Présenter :
 - Les branches dédiées.
 - Les commits significatifs.
 - Les Pull Requests et les revues.
-- La protection de main.
+- L'application des protections de main pendant le conflit.
 - La résolution réelle du conflit entre les PR #23 et #24.
 
 Références :
@@ -81,7 +82,7 @@ Documents :
 - [Conflit résolu et build réussi](screenshots/conflit-09-pr-b-resolue.png)
 - [Approbation et fusion](screenshots/conflit-10-approbation.png)
 
-### Docker et intégration continue — sekiedo
+### Docker, intégration continue et protections — sekiedo (1 minute)
 
 Expliquer :
 
@@ -91,11 +92,14 @@ Expliquer :
 - La correspondance entre le port 8081 du serveur
   et le port 80 du conteneur.
 - Le workflow GitHub Actions et le check build obligatoire.
+- Les protections de main : Pull Request obligatoire,
+  une approbation, conversations résolues, check build réussi,
+  Squash and merge et historique linéaire.
 
 Le check build vérifie la construction de l'image.
 Il ne remplace pas les tests fonctionnels du site.
 
-## 5. Installation — 2 minutes
+## 5. Installation, documentation et validation — 2 minutes
 
 Intervenant : kobeissiy-cyber.
 
@@ -133,6 +137,17 @@ curl -sS -o /dev/null -w 'HTTP %{http_code}\n' http://scrubas.test:8081/
 ```
 
 Résultats attendus : déploiement réussi et HTTP 200.
+
+Présenter également l'installation des prérequis
+décrite dans le [README](../README.md) et les résultats
+du [rapport de validation finale](validation.md).
+
+La validation a été effectuée dans une VM Ubuntu 24.04.5 LTS
+neuve et dédiée : 43 cas de test, dont 42 PASS (5 avec réserve),
+0 FAIL, 0 BLOCKED et 1 NOT RUN.
+
+Le seul test non exécuté est la tentative de push direct
+sur main, interdite par les règles du projet.
 
 ## 6. Mise à jour en direct — 2 minutes
 
@@ -179,7 +194,7 @@ cd "$atelier/source"
 nano site/index.html
 git diff -- site/index.html
 git add site/index.html
-git commit -m "docs: illustre la mise à jour du site"
+git commit -m "feat: modifie le titre du site pour la démonstration"
 ```
 
 Modifier un contenu visible du site, par exemple le titre.
@@ -234,6 +249,8 @@ Expliquer les quatre indicateurs :
 - Page la plus demandée.
 
 Les valeurs dépendent des requêtes réellement effectuées.
+L'adresse IP observée peut être celle de la passerelle Docker
+et non celle du poste client.
 Les statistiques sont réinitialisées lors du remplacement
 du conteneur, puisque ses anciens journaux disparaissent.
 
@@ -280,21 +297,55 @@ En cas de problème Internet ou GitHub :
 
 ## 11. Validation finale du rendu
 
-La validation définitive dépend de l'issue #13.
+L'issue #13 a été clôturée après la revue indépendante
+de nsemkoub-blip et la fusion de la PR #26
+dans le commit `fb2633c`.
 
 - [x] PR #23 fusionnée.
 - [x] PR #24 fusionnée.
 - [x] Dix captures du conflit collectées.
-- [ ] Rapport de validation finale disponible.
-- [ ] Répartition des interventions confirmée.
-- [ ] Environnement de soutenance validé.
+- [x] Rapport de validation finale disponible.
+- [x] PR #26 fusionnée et issue #13 fermée.
+- [x] Répartition des interventions entre les cinq membres confirmée.
+- [ ] Environnement effectif de soutenance validé.
 - [x] Répétition technique individuelle effectuée.
 - [ ] Répétition collective chronométrée effectuée.
 - [ ] Dépôt du lien sur Boostcamp par chaque membre.
 
-Les résultats complémentaires seront ajoutés après la
-validation de l'issue #13 et la préparation effective
-de la soutenance.
+### Résultats de la validation finale
+
+| Indicateur | Résultat |
+|---|---:|
+| Cas de test | 43 |
+| PASS | 42 |
+| Dont PASS avec réserve | 5 |
+| FAIL | 0 |
+| BLOCKED | 0 |
+| NOT RUN | 1 |
+
+Version fonctionnelle testée : `2df2fe6`.
+
+Le rapport de validation reste conservé dans son état historique.
+Les modifications documentaires ultérieures ne constituent pas
+une nouvelle exécution des 43 cas de test.
+
+### Traitement des anomalies documentaires
+
+| Anomalie | Traitement |
+|---|---|
+| A1 | Installation des outils et de Docker documentée |
+| A2 | Message curl temporaire expliqué |
+| A3 | Trois captures converties en PNG, pixels identiques |
+| A4 | Contribution de sekiedo ajoutée |
+| A5 | Historique conservé, aucune réécriture |
+| A6 | Arborescence et liens documentaires actualisés |
+| A7 | Résultats et preuves du conflit actualisés |
+
+L'anomalie A5 concerne deux anciens messages de commit.
+Le Squash and merge a préservé un historique conforme sur main.
+
+La répétition collective et les dépôts individuels sur Boostcamp
+restent à confirmer avant la clôture définitive de l'issue #14.
 
 
 ## 12. Résultats de la répétition technique
@@ -361,5 +412,7 @@ n'ont été publiés sur le dépôt GitHub officiel.
 - Répétition collective chronométrée : non réalisée.
 - Installation sur un système Linux entièrement neuf :
   non réalisée pendant cette répétition.
-- Rapport de validation finale de l'issue #13 : en attente.
-- Répartition des interventions : à confirmer avec l'équipe.
+- Le rapport de validation finale n'était pas disponible
+  lors de cette répétition ; il a depuis été intégré par la PR #26.
+- La répartition des interventions a depuis été confirmée
+  par les cinq membres.
